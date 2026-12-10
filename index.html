@@ -1873,6 +1873,28 @@ body[data-look="cards"] .tb-on{display:none}
 .k-sort button{flex:none;border:1.5px solid var(--sep);background:#1d1f27;color:var(--label2);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700}
 .k-sort button[aria-pressed="true"]{background:rgba(48,176,255,.16);border-color:rgba(48,176,255,.5);color:#30b0ff}
 .k-flag{color:#ff9f0a;font-size:13px;margin:-6px 0 10px}.k-hint a{color:#30b0ff}
+/* setup notes (v73) */
+.wk-note{display:flex;align-items:flex-start;gap:8px;width:100%;border:0;background:var(--fill);border-radius:10px;padding:8px 10px;margin:2px 0 8px;font:500 15px/1.35 var(--font);color:var(--label);text-align:left;white-space:pre-line}
+.wk-note svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--label2)}
+.wk-note:active{transform:scale(.97);transition:transform 90ms var(--e-out)}
+.nt-chips{display:flex;flex-wrap:wrap;gap:6px}
+/* menu scan (v73) */
+.ms-cta{display:grid;grid-template-columns:24px minmax(0,1fr) 8px;align-items:center;gap:12px;width:100%;border:0;background:var(--cell);box-shadow:inset 0 0 0 1px var(--hair);border-radius:20px;padding:14px 16px;text-align:left;color:var(--label)}
+.ms-cta>svg:first-child{width:24px;height:24px;color:var(--label)}
+.ms-cta span{display:grid;gap:2px}.ms-cta b{font:600 16px var(--font)}.ms-cta small{font-size:13px;color:var(--label2);line-height:1.35}
+.ms-cta .chev{width:8px;height:14px;color:var(--label3)}
+.ms-cta:active{transform:scale(.97);transition:transform 90ms var(--e-out)}
+.ms-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.ms-head>div{display:grid;gap:2px}.ms-head>div>b{font:600 20px/1.2 var(--display);letter-spacing:-.015em}.ms-head span{font-size:13px;color:var(--label2)}.ms-head span b{color:var(--label);font-weight:600}
+.ms-shot{width:56px;height:56px;border-radius:10px;object-fit:cover;display:block;box-shadow:inset 0 0 0 1px var(--hair)}
+#msBody>.ms-shot{width:100%;height:120px}
+.ms-r{grid-template-columns:minmax(0,1fr) auto}.ms-r .t,.ms-r .d,.ms-r .ms-best{grid-column:1}.ms-r .fi-add{grid-column:2;grid-row:1/span 3}
+.ms-r .d b{font:600 15px var(--num);color:var(--label)}.ms-r .ds{margin:0 0 0 4px}
+.ms-best{font:500 12px var(--mono);color:var(--yel)}
+.ms-over .row .t{color:var(--label2)}
+/* perf (v73): long screens skip layout and paint for cards below the fold until they scroll near.
+   Not on cards with tooltips or segmented controls (paint containment would clip tips, and hidden segs measure 0). */
+#v-progress>section.card:not(.tipbox):not(:has(.seg,.tip)):nth-of-type(n+3),#v-settings>.list:not(:has(.seg,select,.tip)):nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 280px}
 </style>
 </head>
 <body>
@@ -1908,7 +1930,9 @@ body[data-look="cards"] .tb-on{display:none}
         <button class="tile press" data-act="describe" id="descTile"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.5V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5v8a1.5 1.5 0 0 1-1.5 1.5H9z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></span>Describe It<small id="descSub">Type what you ate</small></button>
         <button class="tile press" data-act="manual" id="exactTile"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h14M5 17h9"/><path d="M17.5 15.5v5M15 18h5"/></svg></span>Enter Exact<small>Your own numbers</small></button>
       </div>
+      <button class="ms-cta press" data-act="menuScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span><b>Scan a Menu</b><small>Photo or screenshot. Ranks the dishes by what fits what’s left.</small></span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <input type="file" id="snapIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="menuIn" accept="image/*" hidden>
       <input type="file" id="labelIn" accept="image/*" capture="environment" hidden>
       <div class="status" id="status" hidden></div>
 
@@ -2415,7 +2439,7 @@ function mergeLifts(a,b){
     const best=[la.best,lb.best].filter(Boolean).sort((x,y)=>(y.e||y.kg*100+y.reps)-(x.e||x.kg*100+x.reps))[0]||null;
     ex[id]={...lb,...la,last:(la.last&&lb.last?(la.last.d>=lb.last.d?la.last:lb.last):(la.last||lb.last)),best,hist:[...hist.values()].sort((x,y)=>x.d<y.d?-1:1).slice(-120)}}
   const cu=new Map(); [...b.custom,...a.custom].forEach(c=>{const o=cu.get(c.id); if(!o||(+c.u||0)>=(+o.u||0)) cu.set(c.id,c)});
-  return {ex,custom:[...cu.values()],mach:{...(b.mach||{}),...(a.mach||{})},units:{...(b.units||{}),...(a.units||{})},brands:[...new Set([...(a.brands||[]),...(b.brands||[])])].slice(0,20)};
+  return {ex,custom:[...cu.values()],mach:{...(b.mach||{}),...(a.mach||{})},notes:mergeNotes(a.notes,b.notes),units:{...(b.units||{}),...(a.units||{})},brands:[...new Set([...(a.brands||[]),...(b.brands||[])])].slice(0,20)};
 }
 S.routines=clone(DEF_ROUTINES); S.lifts={ex:{},custom:[]}; S.wk={}; S.wkLoaded=false; S.active=null; S.ui={restEnd:0,restTotal:0,restEid:null,edit:false,flashed:true};
 function loadGymLocal(){
@@ -2614,6 +2638,7 @@ function renderWorkout(){
     return `<section class="wk-ex${kgCol?'':' g1'}${rpe?' rpe':''}">
       <header><button class="exthumb" data-g="exInfo" data-v="${esc(x.eid)}" aria-label="How to do ${esc(ex.n)}">${exThumb(ex,48)}</button><div class="wk-exh"><button class="wk-exname" data-g="exMenu" data-x="${xi}">${esc(ex.n)}</button>${best?`<span class="wk-best">${isFree(ex)&&best.e?`Best ≈${wRound(best.e)} ${gU()} max`:`Best ${setTxt({...best,rpe:0},ty)}`}</span>`:''}</div></header>
       ${hasMach(ex)?`<button class="wk-mach" data-g="mach" data-x="${xi}">${ml?esc(ml):'Set machine brand'}</button>`:''}
+      ${exNote(x)?`<button class="wk-note" data-g="note" data-x="${xi}" aria-label="Setup note: ${esc(exNote(x))}. Tap to edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>${esc(exNote(x))}</span></button>`:''}
       ${!edit&&x.why?`<p class="wk-why">${esc(x.why)}</p>`:''}
       ${ex.k==='bb'&&topKg>barKg()+0.01&&plates(topKg)?`<p class="wk-plates">Bar ${gU()==='lb'?'45 lb':'20 kg'} + <b>${plates(topKg)}</b> each side</p>`:''}
       ${x.m&&x.m.mt==='plate'&&topKg>0&&sidePlates(topKg/2)?`<p class="wk-plates">Load <b>${sidePlates(topKg/2)}</b> each side</p>`:''}
@@ -3182,6 +3207,25 @@ function saveMach(){
   saveLifts(); persistW(); closeSheet('#gSheet'); renderWorkout();
   if(after!==before) toast(m.br?`Using your ${m.br} numbers`:'Using your general numbers');
 }
+/* Setup notes: seat height, pin, grip. Kept per exercise and machine brand (the lift key), so a note for the
+   Technogym leg press never shows on the Hammer Strength one. Falls back to the exercise's general note. */
+function exNote(x){const N=S.lifts.notes||{}, a=N[kx(x)], b=N[x.eid]; return (a&&a.t)||(!a&&b&&b.t)||''}
+function mergeNotes(a,b){const o={...(b||{})}; for(const [k,n] of Object.entries(a||{})) if(!o[k]||(+n.u||0)>=(+o[k].u||0)) o[k]=n; return o}
+function showNote(xi){
+  const x=W().ex[xi], ex=exById(x.eid), ml=machLabel(x.m,ex), t=exNote(x);
+  gSheet('Setup Note',`<p class="foot" style="margin:0 4px">Shown on this exercise every time you log it${ml?` on <b>${esc(ml)}</b>`:''}, so the seat and pin match last time.</p>
+    <textarea id="ntIn" maxlength="200" rows="3" placeholder="Seat 4, back pad 2, narrow grip" aria-label="Setup note for ${esc(ex.n)}" style="font-size:16px">${esc(t)}</textarea>
+    <div class="nt-chips">${['Seat ','Pin ','Back pad ','Grip: ','Handle ','Cable height '].map(c=>`<button class="chip2" data-nt="${c}">${c.replace(/[: ]+$/,'')}</button>`).join('')}</div>
+    <button class="btn" data-g="noteSave" data-x="${xi}">Save Note</button>
+    ${t?`<button class="wk-add danger" data-g="noteDel" data-x="${xi}">Remove Note</button>`:''}`,`<button class="txtbtn r" data-g="closeG">Cancel</button>`);
+  const ta=$('#ntIn'); $('#gBody').querySelectorAll('[data-nt]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.nt, v=ta.value.trim(); ta.value=(v?v+(/[,.]$/.test(v)?' ':', '):'')+c; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length)}));
+}
+function saveNote(xi,t){
+  const x=W().ex[xi], k=kx(x), had=exNote(x); S.lifts.notes=S.lifts.notes||{};
+  S.lifts.notes[k]={t,u:Date.now()}; if(k!==x.eid&&!t&&S.lifts.notes[x.eid]) S.lifts.notes[x.eid]={t:'',u:Date.now()};
+  saveLifts(); closeSheet('#gSheet'); renderWorkout();
+  if(t) toast(had?'Note updated':'Note saved'); else if(had) toastUndo('Note removed',()=>{S.lifts.notes[k]={t:had,u:Date.now()}; saveLifts(); renderWorkout()});
+}
 /* Custom exercise: name, muscle, equipment. It joins the picker, routines, PRs and charts like any built-in one. */
 const MUSCLES=['Chest','Back','Shoulders','Arms','Legs','Glutes','Core','Other'];
 let exDraft=null;
@@ -3548,10 +3592,12 @@ const CATS=[
   ['fat',/oil|butter|ghee|almond|cashew|pistachio|peanut|nut|tahini|sauce|toum|mayo|dressing|seed/]
 ];
 function catOf(name){const n=String(name||'').toLowerCase(); for(const [c,re] of CATS) if(re.test(n)) return c; return 'other'}
+/* your own photo (data URL) or an Open Food Facts product photo; any other URL is ignored */
+const isImg=u=>typeof u==='string'&&(u.startsWith('data:image/')||/^https:\/\/images\.openfoodfacts\.org\//.test(u));
 function thumb(f,size){
-  if(!(f&&typeof f.img==='string'&&f.img.startsWith('data:image/'))&&!size) return '';
+  if(!(f&&isImg(f.img))&&!size) return '';
   const s=size?` style="width:${size}px;height:${size}px;border-radius:${Math.round(size/4)}px"`:'';
-  if(f&&typeof f.img==='string'&&f.img.startsWith('data:image/')) return `<span class="thumb"${s}><img src="${f.img}" alt="" decoding="async"></span>`;
+  if(f&&isImg(f.img)) return `<span class="thumb"${s}><img src="${esc(f.img)}" alt="" decoding="async" loading="lazy" onerror="this.remove()"></span>`;
   const c=catOf(f&&f.name);
   return `<span class="thumb"${s} style="--tc:${GC[c]};${size?`width:${size}px;height:${size}px;border-radius:${Math.round(size/4)}px`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[c]}</svg></span>`;
 }
@@ -3779,14 +3825,15 @@ function offItem(p,code,check=true){
   if(check&&!sane(v)) return null;
   const unitTxt=[p.serving_quantity_unit,p.product_quantity_unit,p.serving_size,p.quantity].filter(Boolean).join(' ');
   const un=/(^|[\d\s])(ml|cl|l)\b/i.test(unitTxt)&&!/\d\s*g\b/i.test(String(p.serving_size||''))?'ml':'g', sq=num(p.serving_quantity);
-  const brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim(), pn=String(p.product_name_en||p.product_name||'').trim();
-  const name=[brand&&!pn.toLowerCase().includes(brand.toLowerCase())?brand:'',pn].filter(Boolean).join(' ')||'Product';
-  return per100Item(name,v,sq>0?sq:100,un,sq>0?String(p.serving_size||`${sq} ${un}`).slice(0,40):`100 ${un}`,{t:'off',code:String(code||p.code||''),...(brand?{b:brand}:{})});
+  const brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim().replace(/^[a-z]{2}:(.*)$/i,(m,t)=>t.replace(/-/g,' ')), pn=String(p.product_name_en||p.product_name||'').trim();
+  const name=[brand&&!pn.toLowerCase().includes(brand.toLowerCase().split(' ')[0])?brand:'',pn].filter(Boolean).join(' ')||'Product';
+  const it=per100Item(name,v,sq>0?sq:100,un,sq>0?String(p.serving_size||`${sq} ${un}`).slice(0,40):`100 ${un}`,{t:'off',code:String(code||p.code||''),...(brand?{b:brand}:{})});
+  const im=p.image_front_small_url||p.image_small_url; if(it&&isImg(im)) it.img=im; return it;
 }
 /* Open Food Facts: what the package label says, by barcode */
 async function offLookup(code){
   if(!STANDALONE||!code) return null;
-  try{const r=await fetchT(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=manufacturing_places,product_name,product_name_en,brands,serving_size,serving_quantity,serving_quantity_unit,product_quantity_unit,quantity,nutriments`,{},10000);
+  try{const r=await fetchT(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=image_front_small_url,image_small_url,manufacturing_places,product_name,product_name_en,brands,serving_size,serving_quantity,serving_quantity_unit,product_quantity_unit,quantity,nutriments`,{},10000);
     if(!r.ok) return null; const j=await r.json(); const it=j&&j.product?offItem(j.product,code,false):null; if(it&&madeUAE({...j.product,code})) it.ds.uae=1; return it}catch(e){return null}
 }
 const fdcKey=()=>{try{return localStorage.getItem('fuel-fdckey')||'DEMO_KEY'}catch(e){return 'DEMO_KEY'}};
@@ -3808,7 +3855,7 @@ const GCC=/united-arab-emirates|saudi-arabia|oman|kuwait|qatar|bahrain/;
 /* made in the UAE: GS1 UAE barcodes start 629, or the label names a UAE place */
 const madeUAE=p=>/^629/.test(String(p.code||''))||/emirates|dubai|abu dhabi|sharjah|ajman|ras al|fujairah|umm al|al ain/i.test(String(p.manufacturing_places||'')+' '+String(p.manufacturing_places_tags||''));
 async function offSearch(q){
-  const fl='code,product_name,product_name_en,brands,serving_size,serving_quantity,serving_quantity_unit,product_quantity_unit,quantity,nutriments,countries_tags,manufacturing_places,unique_scans_n';
+  const fl='image_front_small_url,image_small_url,code,product_name,product_name_en,brands,serving_size,serving_quantity,serving_quantity_unit,product_quantity_unit,quantity,nutriments,countries_tags,manufacturing_places,unique_scans_n';
   /* two asks at once: everything, and UAE products only, so local brands aren't crowded out by global ones */
   const one=async(uae)=>{let hits=null;
     try{const r=await fetchT(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q+(uae?' countries_tags:"en:united-arab-emirates"':''))}&page_size=${uae?25:40}&fields=${fl}`,{},8000); if(r.ok){const j=await r.json(); if(Array.isArray(j.hits)) hits=j.hits}}catch(e){}
@@ -4146,10 +4193,10 @@ function energySummary(t,P,date){
 }
 function diaryHTML(day,ghosts,selOn,seenIds){
   const rows=mealList().map(([k,l])=>{const es=day.entries.filter(e=>e.meal===k).sort((a,b)=>(a.t||0)-(b.t||0)), gh=ghosts.filter(r=>r.meal===k);
-    const s=a=>es.reduce((x,e)=>x+e[a]*e.qty,0), th=es.some(e=>e.img);
+    const s=a=>es.reduce((x,e)=>x+e[a]*e.qty,0), th=true;
     return `<li class="dy-h"><div><b>${esc(l)}<button class="dy-add" data-act="addTo" data-v="${k}" aria-label="Add to ${esc(l)}">+</button></b><span class="num">${fmt(s('kcal'))} kcal</span></div><p class="num">P ${r0(s('p'))} · C ${r0(s('c'))} · F ${r0(s('f'))} g</p></li>
       ${es.map(e=>{const on=selOn&&selIds.has(e.id), nw=seenIds&&!seenIds.has(e.id);
-        return `<li class="${on?'picked':''}${nw?' slap':''}"><button class="row dy-r${th?' th':''}${selOn?' selmode':''}" data-act="entry" data-v="${e.id}"${selOn?` aria-pressed="${on}"`:''}>${selOn?`<span class="pick" aria-hidden="true">${on?TICK_S:''}</span>`:''}${th?(thumb(e)||'<span class="thumb blank"></span>'):''}<span class="tm num">${e.t?DF(new Date(e.t),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span><span class="t">${esc(e.name)}</span><span class="d">${esc(qtyLabel(e))} ${srcTag(e)}</span>${(()=>{const c=Math.max(1,e.p*4+e.c*4+e.f*9); return `<span class="dy-bar" aria-hidden="true"><i style="flex:${e.p*4/c};background:var(--pro)"></i><i style="flex:${e.c*4/c};background:var(--c-c)"></i><i style="flex:${e.f*9/c};background:var(--c-f)"></i></span>`})()}<span class="k num">${fmt(e.kcal*e.qty)}<small>${r0(e.p*e.qty)} g P</small></span></button></li>`}).join('')}${gh.map(ghostRow).join('')}`}).filter(Boolean);
+        return `<li class="${on?'picked':''}${nw?' slap':''}"><button class="row dy-r${th?' th':''}${selOn?' selmode':''}" data-act="entry" data-v="${e.id}"${selOn?` aria-pressed="${on}"`:''}>${selOn?`<span class="pick" aria-hidden="true">${on?TICK_S:''}</span>`:''}${thumb(e,40)}<span class="tm num">${e.t?DF(new Date(e.t),{hour:'2-digit',minute:'2-digit',hour12:false}):''}</span><span class="t">${esc(e.name)}</span><span class="d">${esc(qtyLabel(e))} ${srcTag(e)}</span>${(()=>{const c=Math.max(1,e.p*4+e.c*4+e.f*9); return `<span class="dy-bar" aria-hidden="true"><i style="flex:${e.p*4/c};background:var(--pro)"></i><i style="flex:${e.c*4/c};background:var(--c-c)"></i><i style="flex:${e.f*9/c};background:var(--c-f)"></i></span>`})()}<span class="k num">${fmt(e.kcal*e.qty)}<small>${r0(e.p*e.qty)} g P</small></span></button></li>`}).join('')}${gh.map(ghostRow).join('')}`}).filter(Boolean);
   if(!day.entries.length&&!ghosts.length) return `<div class="gap"></div><h2 class="sec">Diary</h2><ul class="list dy">${rows.join('')}</ul>`;
   const t=totals(day);
   return `<div class="gap"></div><h2 class="sec">Diary</h2><ul class="list dy">${rows.join('')}<li class="dy-tot"><div><b>Total</b><span class="num">${fmt(t.kcal)} kcal</span></div><p class="num">P ${r0(t.p)} · C ${r0(t.c)} · F ${r0(t.f)} g</p></li></ul>`;
@@ -4200,9 +4247,9 @@ async function renderToday(){
   if(motionLv()<2){M.slamP=false; M.slamD=false}
   const dense=lookDense();
   const groups=dense?diaryHTML(day,ghosts,selOn,seenIds):mealList().map(([k,l])=>{const es=day.entries.filter(e=>e.meal===k), gh=ghosts.filter(r=>r.meal===k); if(!es.length&&!gh.length) return '';
-    const mk=es.reduce((a,e)=>a+e.kcal*e.qty,0), mp=es.reduce((a,e)=>a+e.p*e.qty,0), th=es.some(e=>e.img);
+    const mk=es.reduce((a,e)=>a+e.kcal*e.qty,0), mp=es.reduce((a,e)=>a+e.p*e.qty,0), th=true;
     return `<div class="gap"></div><h2 class="sec"><span class="mh">${mealIcon(k)}${l}</span><b class="num">${fmt(mk)} kcal · ${r0(mp)} g protein</b></h2><ul class="list${th?' th':''}">${es.map(e=>{const on=selOn&&selIds.has(e.id), tm=clock(e.t,day.date);
-      const nw=seenIds&&!seenIds.has(e.id); return `<li class="${on?'picked':''}${nw?' slap':''}"><button class="row${th?' th':''}${selOn?' selmode':''}" data-act="entry" data-v="${e.id}"${selOn?` aria-pressed="${on}"`:''}>${selOn?`<span class="pick" aria-hidden="true">${on?TICK_S:''}</span>`:''}${th?(thumb(e)||'<span class="thumb blank"></span>'):''}<span class="t">${esc(e.name)}</span><span class="d">${srcTag(e)}${esc(qtyLabel(e))} · ${r0(e.p*e.qty)} g protein${tm?` · ${tm}`:''}</span><span class="k">${fmt(e.kcal*e.qty)}</span>${selOn?'':CHEV}</button></li>`}).join('')}${gh.map(ghostRow).join('')}</ul>`}).join('');
+      const nw=seenIds&&!seenIds.has(e.id); return `<li class="${on?'picked':''}${nw?' slap':''}"><button class="row${th?' th':''}${selOn?' selmode':''}" data-act="entry" data-v="${e.id}"${selOn?` aria-pressed="${on}"`:''}>${selOn?`<span class="pick" aria-hidden="true">${on?TICK_S:''}</span>`:''}${thumb(e,40)}<span class="t">${esc(e.name)}</span><span class="d">${srcTag(e)}${esc(qtyLabel(e))} · ${r0(e.p*e.qty)} g protein${tm?` · ${tm}`:''}</span><span class="k">${fmt(e.kcal*e.qty)}</span>${selOn?'':CHEV}</button></li>`}).join('')}${gh.map(ghostRow).join('')}</ul>`}).join('');
   $('#smallTitle').textContent=dayTitle(S.date);
   const pLeft=P.p-t.p, nextR=nextRoutine();
   const oldHero=$('#v-today .tk');
@@ -4456,8 +4503,8 @@ const isFav=f=>S.foods.favs.some(x=>foodKey(x)===foodKey(f));
 let liveT=0;
 function renderResults(){
   const q=$('#q').value.trim().toLowerCase(); lastResults=[]; let html='';
-  const sec=(title,list)=>{if(!list.length) return; html+=`<h2 class="sec" style="margin-top:6px">${title}</h2><ul class="list">${list.map(f=>{lastResults.push(f); const i=lastResults.length-1;
-    return `<li><button class="row" data-act="pick" data-v="${i}"><span class="t">${esc(f.name)}</span><span class="d">${srcTag(f)}${f.ds&&f.ds.uae?'<span class="ds ds-uae">UAE</span>':''}${esc(f.serving)} · ${r0(f.p)} g protein</span><span class="k">${fmt(f.kcal)}</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" style="width:16px;height:16px"><path d="M8 3v10M3 8h10"/></svg></button></li>`}).join('')}</ul>`};
+  const sec=(title,list)=>{if(!list.length) return; html+=`<h2 class="sec" style="margin-top:6px">${title}</h2><ul class="list th">${list.map(f=>{lastResults.push(f); const i=lastResults.length-1;
+    return `<li><button class="row th" data-act="pick" data-v="${i}">${thumb(f,40)}<span class="t">${esc(f.name)}</span><span class="d">${srcTag(f)}${f.ds&&f.ds.uae?'<span class="ds ds-uae">UAE</span>':''}${esc(f.serving)} · ${r0(f.p)} g protein</span><span class="k">${fmt(f.kcal)}</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" style="width:16px;height:16px"><path d="M8 3v10M3 8h10"/></svg></button></li>`}).join('')}</ul>`};
   if(!q&&kalPick){const L=kalPick==='prod'?[...S.foods.custom,...Object.values(S.foods.barcodes)]:kalPick==='meals'?S.foods.favs:S.foods.recents; sec(kalPick==='prod'?'Your products':kalPick==='meals'?'Favourites':'Recent',L); if(!L.length) html='<p class="foot">Nothing here yet.</p>'}
   else if(!q){
     const fk=new Set(S.foods.favs.map(foodKey));
@@ -4678,7 +4725,8 @@ function saveMeal(){
   undel(S.foods,'cus:'+foodKey(meal)); S.foods.custom=[meal,...S.foods.custom.filter(x=>foodKey(x)!==foodKey(meal))]; save('foods',S.foods);
   savingMeal=false; renderTray(); toast(`Saved “${name}”. Search for it next time.`);
 }
-function pushRecent(f){const k=foodKey(f); S.foods.recents=[{name:f.name,serving:f.serving,kcal:f.kcal,p:f.p,c:f.c,f:f.f,...keepX(f)},...S.foods.recents.filter(x=>foodKey(x)!==k)].slice(0,40)}
+const urlImg=f=>f&&isImg(f.img)&&f.img.startsWith('https:')?{img:f.img}:{};
+function pushRecent(f){const k=foodKey(f); S.foods.recents=[{name:f.name,serving:f.serving,kcal:f.kcal,p:f.p,c:f.c,f:f.f,...keepX(f),...urlImg(f)},...S.foods.recents.filter(x=>foodKey(x)!==k)].slice(0,40)}
 let committing=false;
 async function commitTray(){
   if(committing) return; const items=tray.filter(i=>+i.qty>0); if(!items.length) return;
@@ -4689,7 +4737,7 @@ async function commitItems(items){
   const day=await getDay(S.date);
   for(const i of items){
     day.entries.push({id:uid(),name:i.name,serving:i.serving,qty:+i.qty,kcal:+i.kcal,p:+i.p,c:+i.c,f:+i.f,...keepX(i),meal:selMeal,src:i.src||'db',t:Date.now(),u:Date.now(),...(i.img?{img:i.img}:{})});
-    if(i.src!=='quick') pushRecent(i); if(i.barcode){undel(S.foods,'bc:'+i.barcode); S.foods.barcodes[i.barcode]={name:i.name,serving:i.serving,kcal:i.kcal,p:i.p,c:i.c,f:i.f,...keepX(i),barcode:i.barcode}}
+    if(i.src!=='quick') pushRecent(i); if(i.barcode){undel(S.foods,'bc:'+i.barcode); S.foods.barcodes[i.barcode]={name:i.name,serving:i.serving,kcal:i.kcal,p:i.p,c:i.c,f:i.f,...keepX(i),...urlImg(i),barcode:i.barcode}}
   }
   pendingDrop=dropsFor(items);
   saveDay(day); save('foods',S.foods); tray=[]; haptic('confirm'); closeSheet('#addSheet');
@@ -5778,12 +5826,12 @@ function route(keepScroll){
   const done=(v==='today'?renderToday():v==='train'?renderTrain():v==='progress'?renderProgress():renderSettings());
   if(keepScroll!==true) window.scrollTo(0,0);
   /* Tab switch only (never on app open or redraws): content slides in from the side you moved toward, softly in focus. */
-  applyMotionPref(); applyLook(); if(moved&&motionLv()>=2) Promise.resolve(done).then(()=>{const el=$('#v-'+v); el.style.setProperty('--dx',(dir*14)+'px'); el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); clearTimeout(route.t); route.t=setTimeout(()=>el.classList.remove('enter'),700)});
-  titleScroll();
+  applyMotionPref(); applyLook(); if(moved&&motionLv()>=2) Promise.resolve(done).then(()=>{const el=$('#v-'+v); el.style.setProperty('--dx',(dir*14)+'px'); if(el.classList.contains('enter')){el.classList.remove('enter'); void el.offsetWidth} el.classList.add('enter'); clearTimeout(route.t); route.t=setTimeout(()=>el.classList.remove('enter'),700)});
+  titleScroll(keepScroll!==true?0:undefined);
 }
 /* Large title shrinks and fades as you scroll; the small title in the bar comes into focus (Apple's large-title collapse). */
-function titleScroll(){
-  const y=window.scrollY, p=Math.max(0,Math.min(1,(y-4)/44)), v=$('#v-'+currentView()), t=v&&v.querySelector('.titlebar .large'), sm=$('#smallTitle');
+function titleScroll(y0){
+  const y=y0!=null?y0:window.scrollY, p=Math.max(0,Math.min(1,(y-4)/44)), v=$('#v-'+currentView()), t=v&&v.querySelector('.titlebar .large'), sm=$('#smallTitle');
   if(t){t.style.transform=p?`translateY(${(p*-4).toFixed(1)}px) scale(${(1-p*0.08).toFixed(3)})`:''; t.style.opacity=p?(1-p).toFixed(2):''}
   if(sm){sm.style.opacity=p.toFixed(2); sm.style.filter=p<1?`blur(${((1-p)*4).toFixed(1)}px)`:''; sm.style.transform=`translateY(${((1-p)*4).toFixed(1)}px)`}
 }
@@ -5799,6 +5847,7 @@ document.addEventListener('click',async ev=>{
     case 'today': setDate(TODAY()); break;
     case 'add': openAdd(); break;
     case 'closeAdd': closeSheet('#addSheet'); break;
+    case 'menuScan': menuPick(); break;
     case 'meal': selMeal=v; renderSeg(); break;
     case 'describe': {const box=$('#descBox'); box.hidden=!box.hidden; $('#manualBox').hidden=true; if(!box.hidden) $('#descIn').focus();} break;
     case 'ex': $('#descIn').value=b.textContent; $('#descIn').focus(); break;
@@ -5922,13 +5971,16 @@ document.addEventListener('click',async ev=>{
       const nr=$(`[data-row="${xi}-${x.sets.length-1}"]`); if(nr&&motionOK()) nr.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE.out})} break;
     case 'exView': showExercise(v); break;
     case 'exAdd': if(!S.active) break; S.ui.edit=false; pickFor={mode:'add'}; pickExercise(v); openWorkout(); break;
-    case 'exMenu': {const x=w.ex[xi]; gSheet(exById(x.eid).n,`<ul class="list"><li><button class="row single" data-g="exInfo" data-v="${esc(x.eid)}"><span class="t">How To Do It</span>${CHEV}</button></li><li><button class="row single" data-g="swapEx" data-x="${xi}"><span class="t">Swap Exercise</span>${CHEV}</button></li>${hasMach(exById(x.eid))?`<li><button class="row single" data-g="mach" data-x="${xi}"><span class="t">Machine</span><span style="color:var(--label2);font-size:15px">${esc(machLabel(x.m,exById(x.eid))||'Not set')}</span></button></li>`:''}${exType(exById(x.eid),x)==='bw'||exType(exById(x.eid),x)==='dur'?'':`<li><button class="row single" data-g="unit" data-x="${xi}"><span class="t">Weight Unit</span><span style="color:var(--label2);font-size:15px">${exUnit(kx(x))==='lb'?'lb':'kg'} · switch to ${exUnit(kx(x))==='lb'?'kg':'lb'}</span></button></li>`}<li><button class="row single" data-g="warmup" data-x="${xi}"><span class="t">Add Warm-up Sets</span></button></li><li><button class="row single" data-g="lift" data-v="${esc(kx(x))}"><span class="t">See Progress</span>${CHEV}</button></li><li><button class="row single" data-g="restSet" data-x="${xi}"><span class="t">Rest Time</span><span style="color:var(--label2)">${Math.floor((x.rest||120)/60)}:${pad((x.rest||120)%60)}</span></button></li><li><button class="row single danger" data-g="rmEx" data-x="${xi}"><span class="t">Remove Exercise</span></button></li></ul>`,`<button class="txtbtn r" data-g="closeG">Done</button>`)} break;
+    case 'exMenu': {const x=w.ex[xi]; gSheet(exById(x.eid).n,`<ul class="list"><li><button class="row single" data-g="exInfo" data-v="${esc(x.eid)}"><span class="t">How To Do It</span>${CHEV}</button></li><li><button class="row single" data-g="swapEx" data-x="${xi}"><span class="t">Swap Exercise</span>${CHEV}</button></li>${hasMach(exById(x.eid))?`<li><button class="row single" data-g="mach" data-x="${xi}"><span class="t">Machine</span><span style="color:var(--label2);font-size:15px">${esc(machLabel(x.m,exById(x.eid))||'Not set')}</span></button></li>`:''}${exType(exById(x.eid),x)==='bw'||exType(exById(x.eid),x)==='dur'?'':`<li><button class="row single" data-g="unit" data-x="${xi}"><span class="t">Weight Unit</span><span style="color:var(--label2);font-size:15px">${exUnit(kx(x))==='lb'?'lb':'kg'} · switch to ${exUnit(kx(x))==='lb'?'kg':'lb'}</span></button></li>`}<li><button class="row single" data-g="note" data-x="${xi}"><span class="t">Setup Note</span><span style="color:var(--label2);font-size:15px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(exNote(x)||'Seat, pin, grip…')}</span></button></li><li><button class="row single" data-g="warmup" data-x="${xi}"><span class="t">Add Warm-up Sets</span></button></li><li><button class="row single" data-g="lift" data-v="${esc(kx(x))}"><span class="t">See Progress</span>${CHEV}</button></li><li><button class="row single" data-g="restSet" data-x="${xi}"><span class="t">Rest Time</span><span style="color:var(--label2)">${Math.floor((x.rest||120)/60)}:${pad((x.rest||120)%60)}</span></button></li><li><button class="row single danger" data-g="rmEx" data-x="${xi}"><span class="t">Remove Exercise</span></button></li></ul>`,`<button class="txtbtn r" data-g="closeG">Done</button>`)} break;
     case 'swapEx': showPicker('swap',xi); break;
     case 'newEx': exDraft=null; showNewEx((($('#exQ')||{}).value||'').trim()); break;
     case 'nxK': exDraft.n=$('#nxName').value; exDraft.m=$('#nxM').value; exDraft.k=v; showNewEx(); break;
     case 'nxSave': saveNewEx(); break;
     case 'hideEx': {const e=(S.lifts.custom||[]).find(c=>c.id===v); if(e){e.hidden=true; e.u=Date.now(); saveLifts(); renderSettings(); toastUndo(`Removed ${e.n}`,()=>{e.hidden=false; e.u=Date.now(); saveLifts(); renderSettings()})}} break;
     case 'mach': showMach(xi); break;
+    case 'note': showNote(xi); break;
+    case 'noteSave': saveNote(xi,($('#ntIn').value||'').trim().replace(/\s+\n/g,'\n').slice(0,200)); break;
+    case 'noteDel': saveNote(xi,''); break;
     case 'mBr': machDraft.m.br=v||undefined; renderMach(); break;
     case 'mMt': machDraft.m.mt=v; renderMach(); break;
     case 'mSt': {const x=w.ex[machDraft.xi]; machDraft.m.st=+v; machDraft.m.su=exUnit(liftKey(x.eid,machDraft.m)); renderMach()} break;
@@ -6078,6 +6130,7 @@ function kalSheet(){let s=$('#kalSheet'); if(s) return s; s=document.createEleme
   s.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-label="Log a new meal"><div class="grab"><div class="grabber"></div></div><div class="sheet-body k-log">
   <h2>Log a new meal</h2><button class="k-sbtn" data-kl="find">${K_MAG}<span>Search foods, restaurants, products…</span></button>
   <button class="k-rbtn" data-kl="rests"><span>🍔</span><b>Restaurants</b><small>McDonald’s, KFC, Five Guys and more</small>${CHEV}</button>
+  <button class="k-rbtn" data-kl="menu"><span aria-hidden="true">${MS_ICON}</span><b>Scan a Menu</b><small>Best dishes for what’s left</small>${CHEV}</button>
   <div class="k-g4">${[['photo','📸','Photo','ai'],['code',K_BARS,'Barcode','bl'],['text','💬','Describe','ai'],['voice','🎤','Voice','ai']].map(([k,i,a,c])=>`<button class="k-t" data-kl="${k}"><span class="k-ic ${c}">${i}</span><b>${a}</b></button>`).join('')}</div>
   <div id="kalSheetUsual"></div>
   <p class="k-man">Know the nutrition? <button data-kl="man">Enter it manually ✎</button></p></div></div>`;
@@ -6108,7 +6161,7 @@ let kpChain='';
 const K_BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>', K_GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>', K_MARK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const kChips=(k,p,f,c)=>`<span class="k-chips"><i class="kc-k">🔥 ${fmt(k)}</i><i class="kc-p">🍗 ${r0(p)}g</i><i class="kc-f">🥑 ${r0(f)}g</i><i class="kc-c">🌾 ${r0(c)}g</i></span>`;
 function kpRow(f,i){const off=f.ds&&f.ds.t==='off', mine=!off&&S.foods.custom.some(x=>foodKey(x)===foodKey(f));
-  return `<li><button class="k-pr" data-kl="kpick" data-v="${i}">${off?`<span class="k-bag">${K_BAG}</span>`:thumb(f,52)}<span class="k-mt"><b>${esc(f.name)}</b><small>${off?'':srcTag(f)}${esc(f.serving||'')}${f.ds&&f.ds.uae?' <span class="ds ds-uae">UAE</span>':''}</small>${kChips(f.kcal,f.p,f.f,f.c)}</span>${off?`<span class="k-src" aria-label="Open Food Facts">${K_GLOBE}</span>`:mine?`<span class="k-src mine" aria-label="In your pantry">${K_MARK}</span>`:''}</button></li>`}
+  return `<li><button class="k-pr" data-kl="kpick" data-v="${i}">${off&&!isImg(f.img)?`<span class="k-bag">${K_BAG}</span>`:thumb(f,52)}<span class="k-mt"><b>${esc(f.name)}</b><small>${off?'':srcTag(f)}${esc(f.serving||'')}${f.ds&&f.ds.uae?' <span class="ds ds-uae">UAE</span>':''}</small>${kChips(f.kcal,f.p,f.f,f.c)}</span>${off?`<span class="k-src" aria-label="Open Food Facts">${K_GLOBE}</span>`:mine?`<span class="k-src mine" aria-label="In your pantry">${K_MARK}</span>`:''}</button></li>`}
 function kpShow(){
   const q=$('#kpQ').value.trim(), box=$('#kpRes'), T=KP_T[kpM], ql=q.toLowerCase(), hit=f=>!ql||ql.split(/\s+/).every(t=>f.name.toLowerCase().includes(t));
   const list=(L,h)=>{kpL=L; box.innerHTML=L.length?`${h?`<h3 class="k-sub">${h}</h3>`:''}<ul class="k-meals">${L.map(kpRow).join('')}</ul>`:`<div class="k-empty k-pe"><div class="k-ei">${K_MAG}</div><h3>${q?'No matches':T[2]}</h3><p>${q?'Try another word, or scan the barcode.':T[3]}</p></div>`};
@@ -6275,16 +6328,96 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kl]'); if(
   if(k==='kchain'){kpChain=b.dataset.v; $('#kpQ').value=''; $('#kpQ').placeholder='Search this menu…'; kpShow(); $('#kalProd .sheet-body').scrollTop=0}
   else if(k==='kchainback'){kpChain=''; $('#kpQ').value=''; $('#kpQ').placeholder=KP_T.rest[1]; kpShow()}
   else if(k==='rests'){closeSheet('#kalSheet'); kalProducts('rest')}
+  else if(k==='menu'){closeSheet('#kalSheet'); menuPick()}
   else if(k==='kcity'){kpCity=b.dataset.v; kpShow()}
   else if(k==='ksort'){kpSort=b.dataset.v; kpShow()}
 });
+
+/* ---------- Menu scan (v73): photo of a menu → the dishes that fit what's left today ----------
+   The AI only reads dish names off the menu and splits each into foods and grams. Numbers come from the chain's own
+   file in rest.json when the menu is a chain Fuel knows, else from Fuel's recipes and USDA. Unmatched parts say AI guess. */
+const MS_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>';
+let MS=null;
+function menuSheet(){let s=$('#menuSheet'); if(s) return s; s=document.createElement('div'); s.className='sheet tall'; s.id='menuSheet'; s.hidden=true;
+  s.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="msTitle"><div class="grab"><div class="grabber"></div><div class="sheet-bar"><button class="txtbtn" data-ms="close">Close</button><h2 id="msTitle">Menu</h2><button class="txtbtn r" data-ms="again">New Photo</button></div></div><div class="sheet-body" id="msBody"></div></div>`;
+  document.body.appendChild(s);
+  s.addEventListener('click',e=>{if(e.target===s){closeSheet('#menuSheet');return} const b=e.target.closest('[data-ms]'); if(!b) return; const k=b.dataset.ms;
+    if(k==='close') closeSheet('#menuSheet'); else if(k==='again') menuPick(); else if(k==='add') menuAdd(+b.dataset.v); else if(k==='more'){MS.all=1; msRender()}});
+  return s}
+function menuPick(){
+  if(!sample||!imgOK){menuSheet(); MS={err:AI_OFF}; msRender(); openSheet('#menuSheet'); return}
+  $('#menuIn').click();
+}
+$('#menuIn').addEventListener('change',e=>{const f=e.target.files[0]; e.target.value=''; if(f) menuScan(f)});
+async function menuLeft(){const day=await getDay(S.date), P=S.profile, t=totals(day); return {k:(+P.kcal||2200)-t.kcal,p:(+P.p||0)-t.p}}
+async function menuScan(file){
+  menuSheet(); if(!$('#addSheet').hidden) closeSheet('#addSheet');
+  if(MS&&MS.img) try{URL.revokeObjectURL(MS.img)}catch(e){}
+  MS={busy:'Reading the menu…'}; msRender(); openSheet('#menuSheet');
+  try{
+    const cv=await toCanvas(file,1600); MS.img=URL.createObjectURL(file); msRender();
+    const [v]=await Promise.all([askJSON(`You are reading a photo or screenshot of a restaurant menu for a calorie tracking app. Reply with JSON only, no prose:
+{"restaurant":"the restaurant or chain name if printed or obvious, else \"\"","dishes":[{"name":"dish name exactly as printed","section":"menu section or \"\"","parts":[{"name":"short food name","grams":0,"fuel":"","usda":"","kcal":0,"p":0,"c":0,"f":0}]}]}
+List every food dish you can read, up to 30, in menu order. Skip drinks, desserts and sides unless they are most of the menu. If it is not a menu, return no dishes.
+parts = what one order of that dish is made of, using the menu's own description and typical UAE restaurant portions; list cooking oil, butter, sauces and dressings as their own parts.
+grams = estimated grams (ml for drinks). fuel = the exact name from this list when a part is one of these foods or dishes, else "": ${FUEL_NAMES()}.
+usda = when fuel is "", a description in USDA SR28 naming style, e.g. "Chicken, broilers or fryers, breast, meat only, cooked, roasted".
+kcal, p, c, f = your own estimate for the part, used only if no database match is found.`,[await toJpeg(cv)]),loadUSDA().catch(()=>{}),loadRest().catch(()=>null)]);
+    const list=(Array.isArray(v&&v.dishes)?v.dishes:[]).filter(d=>d&&d.name).slice(0,30);
+    if(!list.length){MS={img:MS.img,err:'No dishes found in that photo. Try a sharper shot of the menu page, or a screenshot from the delivery app.'}; msRender(); return}
+    MS={img:MS.img,chain:menuChain(v.restaurant),dishes:[]}; MS.dishes=list.map(d=>menuDish(d,MS.chain));
+    await msRank(); msRender();
+  }catch(e){MS={img:MS&&MS.img,err:aiErrMsg(e)}; msRender()}
+}
+function menuChain(name){const rn=normT(name); if(!REST||rn.length<2) return null;
+  return REST.chains.find(c=>c.key.has(rn))||REST.chains.find(c=>[...c.key].some(k=>k.length>3&&(` ${rn} `.includes(` ${k} `)||` ${k} `.includes(` ${rn} `))))||null}
+/* a chain dish takes the chain's own row when the names agree; anything else is built from its parts */
+function menuDish(d,chain){
+  const name=String(d.name).replace(/\s+/g,' ').trim().slice(0,60);
+  if(chain){const w=normT(name).split(' ').filter(x=>x.length>1); let best=null,bs=0;
+    for(const r of REST.all){if(r.chain!==chain) continue; const rw=new Set(normT(r.name).split(' ').filter(x=>x.length>1)); const hit=w.filter(x=>rw.has(x)).length, sc=hit/Math.max(w.length,rw.size,1); if(sc>bs){bs=sc;best=r}}
+    if(best&&bs>=0.75){const it={...restItem(best),qty:1,src:'db'}; return {name,items:[it],src:best.chain.approx?'approx':'chain'}}}
+  const parts=(Array.isArray(d.parts)?d.parts:[]).filter(x=>x&&(+x.grams>0||+x.kcal>0)).slice(0,8).map(matchItem);
+  if(!parts.length) parts.push(aiGuessItem({name,grams:300}));
+  const guess=parts.filter(i=>(dsOf(i)||{}).t==='ai').length;
+  return {name,items:parts,src:guess===parts.length?'ai':guess?'mix':'db'};
+}
+const msTot=d=>d.items.reduce((a,i)=>({k:a.k+i.kcal*i.qty,p:a.p+i.p*i.qty,c:a.c+i.c*i.qty,f:a.f+i.f*i.qty}),{k:0,p:0,c:0,f:0});
+async function msRank(){
+  const L=await menuLeft(); MS.left=L;
+  MS.dishes.forEach(d=>{const t=msTot(d); d.t=t; d.fit=t.k<=L.k+40; d.s=(L.p>5?Math.min(t.p,L.p)/L.p:0)*0.65+Math.min(1,t.k/Math.max(1,L.k))*0.35-(d.src==='ai'?0.08:d.src==='mix'?0.03:0)});
+  MS.dishes.sort((a,b)=>a.fit!==b.fit?(a.fit?-1:1):a.fit?b.s-a.s:a.t.k-b.t.k);
+}
+const MS_SRC={db:'USDA',mix:'Part AI guess',ai:'AI guess'};
+function msRow(d,i,best){const t=d.t, tag=d.src==='chain'||d.src==='approx'?srcTag(d.items[0]):`<span class="ds ds-${d.src==='db'?'usda':'ai'}">${MS_SRC[d.src]}</span>`;
+  return `<li><div class="row ms-r">${best?'<span class="ms-best">Best pick</span>':''}<span class="t">${esc(d.name)}</span><span class="d"><b class="num">${fmt(r0(t.k))}</b> kcal · <b class="num">${r0(t.p)}</b> g protein ${tag}</span>
+    <button class="fi-add" data-ms="add" data-v="${i}" aria-label="Log ${esc(d.name)}">+</button></div></li>`}
+function msRender(){
+  const b=$('#msBody'); if(!b||!MS) return; const shot=MS.img?`<img class="ms-shot" src="${MS.img}" alt="Your menu photo">`:'';
+  if(MS.err){b.innerHTML=`${shot}<div class="status">${esc(MS.err)}</div>`; return}
+  if(MS.busy||!MS.dishes){b.innerHTML=`${shot}<div class="status"><div><span class="spinner"></span>${esc(MS.busy||'Reading the menu…')}</div><div class="muted">The AI reads the dish names. Numbers come from the restaurant’s own file when Fuel has it, else from USDA and Fuel’s recipes.</div></div>`; return}
+  const L=MS.left, fit=MS.dishes.filter(d=>d.fit), over=MS.dishes.filter(d=>!d.fit), idx=d=>MS.dishes.indexOf(d);
+  const ch=MS.chain, n=MS.dishes.length, g=MS.dishes.filter(d=>d.src==='ai'||d.src==='mix').length, when=S.date===TODAY()?' today':'';
+  b.innerHTML=`<div class="ms-head"><img class="ms-shot" src="${MS.img||''}" alt=""${MS.img?'':' hidden'}><div><b>${ch?esc(ch.name):'Menu'}</b><span>${n} dish${n===1?'':'es'} · <b class="num">${fmt(Math.max(0,r0(L.k)))}</b> kcal and <b class="num">${Math.max(0,r0(L.p))}</b> g protein left${when}</span></div></div>
+    ${fit.length?`<h2 class="sec">Fits What’s Left</h2><ul class="list">${fit.map((d,k)=>msRow(d,idx(d),k===0&&L.k>=120)).join('')}</ul>`:`<div class="status">Nothing on this menu fits the ${fmt(Math.max(0,r0(L.k)))} kcal left${when}. The lightest dishes are first below.</div>`}
+    ${over.length?`<h2 class="sec">Over What’s Left</h2><ul class="list ms-over">${(MS.all||!fit.length?over:over.slice(0,4)).map(d=>msRow(d,idx(d))).join('')}</ul>${!MS.all&&fit.length&&over.length>4?`<button class="wk-link" data-ms="more">Show all ${over.length}</button>`:''}`:''}
+    <p class="foot">${ch?`${esc(ch.name)} dishes use ${ch.approx?'its published numbers from outside the UAE (approximate)':'its official nutrition file'} when the names match. `:''}Other dishes are built from USDA and Fuel’s recipes; the AI only read the names and estimated the portions.${g?` ${g} ${g===1?'dish has':'dishes have'} parts with no database match, marked AI guess.`:''}</p>`;
+}
+async function menuAdd(i){
+  const d=MS&&MS.dishes&&MS.dishes[i]; if(!d) return;
+  const day=await getDay(S.date), meal=S.date===TODAY()?autoMeal():'dinner', now=Date.now();
+  const added=d.items.map((it,k)=>({name:it.name,serving:it.serving,qty:+it.qty||1,kcal:+it.kcal,p:+it.p,c:+it.c,f:+it.f,...keepX(it),...(it.aiq?{aiq:it.aiq}:{}),meal,src:it.src||'db',id:uid(),t:now+k,u:now+k}));
+  day.entries.push(...added); saveDay(day); haptic('confirm'); closeSheet('#menuSheet'); pendingDrop=dropsFor(added);
+  if(location.hash!=='#today') location.hash='#today'; else await renderToday();
+  const ids=new Set(added.map(e=>e.id)); toastUndo(`Added ${d.name}`,async()=>{const x=await getDay(S.date); x.entries=x.entries.filter(e=>!ids.has(e.id)); x.del=uniqDel(x.del,[...ids]); saveDay(x); renderToday()});
+}
 /* ---------- design-engineering pass 2 ---------- */
 /* Tab bar: a copy of the tabs in the active colour, clipped to the indicator, so a label turns white exactly where the pill is (Emil's clip-path tabs). */
 const tbOn=(()=>{const w=$('.tabbar .wrap'); if(!w) return null; const o=document.createElement('div'); o.className='tb-on'; o.setAttribute('aria-hidden','true');
   w.querySelectorAll(':scope>a').forEach(a=>{const c=a.cloneNode(true); c.removeAttribute('href'); c.removeAttribute('aria-current'); c.removeAttribute('data-route'); c.tabIndex=-1; o.appendChild(c)}); w.appendChild(o); $('.tabbar').classList.add('tb-glide'); return o})();
-function tbClip(i,instant){if(!tbOn||i<0) return; const W2=tbOn.offsetWidth; if(!W2){requestAnimationFrame(()=>tbClip(i,true)); return} const w=(W2-12)/VIEWS.length, L=6+i*w, R=W2-L-w;
+function tbClip(i,instant){if(!tbOn||i<0) return; const W2=tbClip.w||(tbClip.w=tbOn.offsetWidth); if(!W2){requestAnimationFrame(()=>tbClip(i,true)); return} const w=(W2-12)/VIEWS.length, L=6+i*w, R=W2-L-w;
   if(instant) tbOn.style.transition='none'; tbOn.style.clipPath=`inset(6px ${R.toFixed(1)}px 6px ${L.toFixed(1)}px round 24px)`; if(instant){void tbOn.offsetWidth; tbOn.style.transition=''}}
-addEventListener('resize',()=>tbClip(VIEWS.indexOf(currentView()),true));
+addEventListener('resize',()=>{tbClip.w=0; tbClip(VIEWS.indexOf(currentView()),true)});
 
 /* Segmented controls: a thumb slides to the chosen segment. Controls re-rendered by innerHTML start the thumb where it was,
    using the last chosen index per control (container id + aria-label). */
