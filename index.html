@@ -168,6 +168,8 @@ button.row:active,label.row:active{background:var(--fill)}
 .thumb{width:40px;height:40px;border-radius:10px;flex:none;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--tc,#8e8e93) 15%,transparent);color:var(--tc,#8e8e93)}
 .thumb svg{width:56%;height:56%}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.emo img{position:absolute;inset:0}
+.thumb.emo{position:relative;background:var(--fill);font-size:22px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
 .row.th{grid-template-columns:40px minmax(0,1fr) auto auto;column-gap:12px;padding-left:12px}
 .row.th .thumb{grid-row:1/3;grid-column:1}
 .row.th .t,.row.th .d{grid-column:2}
@@ -1873,6 +1875,30 @@ body[data-look="cards"] .tb-on{display:none}
 .k-sort button{flex:none;border:1.5px solid var(--sep);background:#1d1f27;color:var(--label2);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700}
 .k-sort button[aria-pressed="true"]{background:rgba(48,176,255,.16);border-color:rgba(48,176,255,.5);color:#30b0ff}
 .k-flag{color:#ff9f0a;font-size:13px;margin:-6px 0 10px}.k-hint a{color:#30b0ff}
+/* water + steps (v74) */
+.k-daily{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.k-wa{background:rgba(100,181,255,.12)}.k-st{background:rgba(255,179,64,.12)}
+.k-daily .k-card p b{font-size:24px}
+.k-wbtn{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;margin-top:10px}
+.k-wbtn button{height:40px;border:0;border-radius:99px;background:rgba(100,181,255,.18);color:var(--label);font:600 15px var(--font)}
+.k-wbtn button:last-child{background:#2f8cff;color:#fff}.k-wbtn button:disabled{opacity:.35}
+.k-wbtn button:active,.k-stb:active{transform:scale(.97);transition:transform 90ms var(--e-out)}
+.k-stb{display:block;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit}
+.k-stb small{display:block;margin-top:10px;font-size:13px;color:var(--label2)}
+.k-st .dl-weighin{grid-template-columns:1fr 1fr;padding:0;background:none}.k-st .dl-weighin input{grid-column:1/-1}
+/* insights (v74) */
+.ins-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+.ins-bars{position:relative;display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0 22px}
+.ins-bars.m{gap:2px;margin-bottom:6px}
+.ins-b{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.ins-b i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,#ffb340 55%,transparent)}
+.ins-bars.m .ins-b i{border-radius:2px}
+.ins-b.hit i{background:#ffb340}.ins-b.td i{opacity:.55}
+.ins-b small{position:absolute;bottom:-18px;font-size:11px;color:var(--label2)}
+.ins-goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--label3);pointer-events:none}
+.ins-top{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.ins-top li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.ins-top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ins-top small{color:var(--label2);font:600 13px var(--num)}
 /* setup notes (v73) */
 .wk-note{display:flex;align-items:flex-start;gap:8px;width:100%;border:0;background:var(--fill);border-radius:10px;padding:8px 10px;margin:2px 0 8px;font:500 15px/1.35 var(--font);color:var(--label);text-align:left;white-space:pre-line}
 .wk-note svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--label2)}
@@ -2033,7 +2059,7 @@ const FOODS=[{"name":"Egg, whole (boiled)","serving":"1 large egg","sz":50,"un":
 
 /* ---------- state & storage ---------- */
 const PROFILE_VER=2;   // v2: slow cut at 2,200 kcal from ~2,450 maintenance
-const DEF={ver:PROFILE_VER,motion:'balanced',tWeek:1,tFits:0,tVit:1,tDay:1,kcal:2200,p:150,c:265,f:60,weight:67,height:171,wml:3000,fbg:30,hap:1,snd:1,pace:0.25,goalW:0,ci:1,aiCap:0,
+const DEF={ver:PROFILE_VER,motion:'balanced',tWeek:1,tFits:0,tVit:1,tDay:1,kcal:2200,p:150,c:265,f:60,weight:67,height:171,wml:3000,stepGoal:8000,fbg:30,hap:1,snd:1,pace:0.25,goalW:0,ci:1,aiCap:0,
   notes:'Breakfast always includes eggs. Lunch always has rice or potatoes. No oats. No alcohol. Likes steak and burgers. Eats at Dubai restaurants often.'};
 const S={date:TODAY(),plan:{kind:'plan',goals:[],checkins:[],repeats:[],del:[]},profile:{...DEF},foods:{custom:[],favs:[],recents:[],barcodes:{},del:[]},weights:{list:[],del:[]},days:{},hist:null};
 /* Storage: IndexedDB when the browser has it (room for years of logs and photos; localStorage tops out near 5 MB),
@@ -2073,8 +2099,9 @@ function mergeDay(a,b){
   const am=new Map(); [...(b.acts||[]),...(a.acts||[])].forEach(x=>{if(!ds.has(x.id)) am.set(x.id,x)});
   const apt={...(b.apt||{})}; Object.entries(a.apt||{}).forEach(([k,v])=>{if(Math.abs(+v)>=Math.abs(+apt[k]||0)) apt[k]=v});
   const wa=a.water, wb=b.water, water=!wa?wb:!wb?wa:((+wa.u||0)>=(+wb.u||0)?wa:wb);
+  const ka=a.steps, kb=b.steps, steps=!ka?kb:!kb?ka:((+ka.u||0)>=(+kb.u||0)?ka:kb);
   const sa=a.st, sb=b.st, st=!sa?sb:!sb?sa:((+sa.u||0)>=(+sb.u||0)?sa:sb), rskip=[...new Set([...(a.rskip||[]),...(b.rskip||[])])];
-  return {...b,...a,del,entries:[...m.values()].sort((x,y)=>(+x.t||0)-(+y.t||0)),acts:[...am.values()],apt,...(water?{water}:{}),...(st?{st}:{}),...(rskip.length?{rskip}:{})};
+  return {...b,...a,del,entries:[...m.values()].sort((x,y)=>(+x.t||0)-(+y.t||0)),acts:[...am.values()],apt,...(water?{water}:{}),...(steps?{steps}:{}),...(st?{st}:{}),...(rskip.length?{rskip}:{})};
 }
 function normFoods(f){return {custom:[],favs:[],recents:[],barcodes:{},del:[],...(f||{})}}
 function mergeFoods(a,b){
@@ -3594,12 +3621,71 @@ const CATS=[
 function catOf(name){const n=String(name||'').toLowerCase(); for(const [c,re] of CATS) if(re.test(n)) return c; return 'other'}
 /* your own photo (data URL) or an Open Food Facts product photo; any other URL is ignored */
 const isImg=u=>typeof u==='string'&&(u.startsWith('data:image/')||/^https:\/\/images\.openfoodfacts\.org\//.test(u));
+/* Food pictures (v74): every food without a real photo gets a food emoji picked from its name. Order matters:
+   sauces and drinks before the dish words they contain, dish types (salad, wrap, burger…) before the protein. */
+const FEMO=[
+  [/^(bottled |tap |mineral |sparkling |still )?water\b|^sparkling water|^mineral water/,'💧'],
+  [/dressing|sauce|ketchup|mayo|mustard(?! green)|toum|vinegar|syrup|gravy|dip\b|salsa|pesto|aioli/,'🥫'],
+  [/\boil\b|olive oil|ghee/,'🫒'],[/butter(?!milk|nut|fly)|margarine/,'🧈'],
+  [/protein shake|whey|smoothie|milkshake|shake\b|frapp|slush/,'🥤'],
+  [/coffee(?! ?cake)|latte|cappuccino|americano|espresso|macchiato|mocha|flat white|cortado|piccolo|karak|gahwa|matcha/,'☕'],
+  [/\btea\b|chai|karkad|infusion/,'🍵'],[/juice|lemonade|nectar/,'🧃'],
+  [/\bcola\b|\bcoke\b|pepsi|soda|soft drink|energy drink|sprite|fanta|7up|red bull/,'🥤'],
+  [/beer|wine|vodka|whisk|liquor|rum\b|gin\b/,'🍺'],
+  [/ice cream|gelato|froyo|frozen yog|sundae|sorbet/,'🍨'],
+  [/pancake|crepe|waffle|french toast/,'🥞'],[/cheesecake|\bcakes?\b|cupcake|coffee ?cake|brownie|muffin|tiramisu|pudding|umm ali|kunafa|kunafeh|baklava|pastr|\btarts?\b|\bpies?\b|eclair|cinnamon roll/,'🍰'],
+  [/cookie|biscuit|oreo|digestive/,'🍪'],[/donut|doughnut|luqaimat/,'🍩'],
+  [/chocolate|cocoa|nutella|kitkat|snickers|candy|gumm|lollipop|marshmallow/,'🍫'],[/honey/,'🍯'],
+  [/popcorn/,'🍿'],[/chips|crisps|doritos|pringles|nachos|tortilla chip/,'🍿'],
+  [/pizza|flatbread/,'🍕'],[/burger|slider/,'🍔'],[/hot ?dog|sausage|frankfurter|hotdog|bologna|salami|pepperoni|mortadella|deli\b/,'🌭'],
+  [/taco|quesadilla|fajita|nacho/,'🌮'],[/burrito|wrap|shawarma|roll-up|tortilla/,'🌯'],
+  [/sandwich|panini|panino|sub\b|club\b|toastie|melt\b|croissant sandwich/,'🥪'],
+  [/fries|french fried|wedges|hash brown|tots\b/,'🍟'],[/falafel/,'🧆'],
+  [/egg ?rolls?|spring rolls?/,'🥟'],[/sushi|maki|nigiri|sashimi|california roll/,'🍣'],[/dumpling|gyoza|dim sum|momo/,'🥟'],
+  [/ramen|noodle|pho\b|udon|soba|pad thai|lo mein|chow mein/,'🍜'],
+  [/soup|broth|stew|chowder|bisque|gumbo|chili|molokhia|mulukhiya|harees|lentil soup/,'🍲'],
+  [/salad|fattoush|tabbouleh|slaw|caesar/,'🥗'],
+  [/pasta|spaghetti|penne|fettuc|fusilli|lasagn|macaroni|rigatoni|farfalle|linguine|ravioli|orzo|carbonara|alfredo|bolognese/,'🍝'],
+  [/curry|tikka masala|korma|butter chicken|dal\b|daal/,'🍛'],
+  [/biryani|machboos|mandi|kabsa|majboos|paella|risotto|fried rice|rice\b|pilaf|pulao/,'🍚'],
+  [/bowl\b|poke/,'🥙'],[/kebab|kabab|kofta|tawook|tikka|skewer|souvlaki|satay|shish/,'🍢'],
+  [/omelette|omelet|shakshuka|frittata|\beggs?\b|egg white|scrambled|benedict/,'🍳'],
+  [/croissant/,'🥐'],[/bagel/,'🥯'],[/bread(?!ed|ing|fruit)|toast\b|khubz|pita|baguette|\bbuns?\b|\brolls?\b|manakish|manakeesh|paratha|naan|chapati|roti|focaccia|sourdough|crackers?|pretzel/,'🍞'],
+  [/\boats?\b|oatmeal|porridge|granola|muesli|cereal|cornflakes|\bbran\b|grits/,'🥣'],
+  [/shrimp|prawn|lobster|crab|scallop|calamari|squid|octopus|seafood/,'🦐'],
+  [/salmon|tuna|fish|cod\b|hammour|sea ?bass|branzino|tilapia|sardine|mackerel|trout|anchov/,'🐟'],
+  [/chicken|turkey|poultry|wing|nugget|drumstick|tender|broiler|duck/,'🍗'],
+  [/bacon/,'🥓'],[/steak|beef|lamb|mutton|veal|meatball|meatloaf|mince|ground meat|ribeye|sirloin|tenderloin|brisket|goat|pork|ham\b|veal|venison|meat/,'🥩'],
+  [/milk|laban|buttermilk/,'🥛'],[/cheese|halloumi|feta|labneh|mozzarella|cheddar|parmesan|paneer|ricotta|cream cheese/,'🧀'],
+  [/yogurt|yoghurt|skyr|kefir|greek yog/,'🥛'],
+  [/avocado|guacamole/,'🥑'],[/banana/,'🍌'],[/apple/,'🍎'],[/orange|mandarin|clementine|tangerine/,'🍊'],[/lemon|lime/,'🍋'],
+  [/mango/,'🥭'],[/strawberr/,'🍓'],[/blueberr|blackberr|raspberr|berries|cranberr/,'🫐'],[/grape|raisin/,'🍇'],
+  [/watermelon/,'🍉'],[/melon|cantaloupe/,'🍈'],[/pineapple/,'🍍'],[/peach|apricot|nectarine/,'🍑'],[/pears?\b/,'🍐'],
+  [/cherr/,'🍒'],[/kiwi/,'🥝'],[/coconut/,'🥥'],[/\bdates?\b|medjool|khalas|sukkari/,'🌴'],[/fig\b|figs/,'🍇'],
+  [/hummus|tofu|tempeh|seitan|chickpea|bean|lentil|pea\b|peas\b|edamame|foul|ful\b|legume|soy/,'🫘'],
+  [/peanut|almond|cashew|pistachio|walnut|hazelnut|pecan|macadamia|nut\b|nuts\b|seed|tahini/,'🥜'],
+  [/broccoli|cauliflower/,'🥦'],[/carrot/,'🥕'],[/corn\b|maize|sweetcorn/,'🌽'],[/tomato/,'🍅'],[/cucumber|pickle/,'🥒'],
+  [/potato|sweet potato|yam/,'🥔'],[/mushroom/,'🍄'],[/pepper|capsicum|chili|jalape/,'🫑'],[/onion|garlic|leek|shallot/,'🧅'],
+  [/eggplant|aubergine|moutabal|baba gh/,'🍆'],[/spinach|kale|lettuce|chives|cabbage|greens|arugula|rocca|herb|parsley|mint|basil|zucchini|asparagus|celery|okra|vegetable|veg\b/,'🥬'],
+  [/quinoa|couscous|bulgur|freekeh|barley|grain|flour|wheat/,'🌾'],[/squash|pumpkin/,'🎃'],[/trail mix/,'🥜'],[/combo|platter|\bplate\b|\bbox\b|\bmeal\b|feast|bento/,'🍱'],
+  [/protein bar|bar\b|energy ball|protein ball/,'🍫'],[/egg/,'🥚']
+];
+const FEMO_OVR=[[/cinnamon rolls?|sweet rolls?/,'🍰'],[/hot chocolate|hot cocoa/,'☕'],[/peanut butter|almond butter|nut butter/,'🥜'],[/mustard greens|collard/,'🥬'],[/egg ?rolls?|spring rolls?/,'🥟'],[/iced tea|ice tea/,'🍵'],[/protein (shake|smoothie)/,'🥤'],[/french fries|fries\b/,'🍟'],[/fish (and|&) chips/,'🐟'],[/chicken (nuggets?|tenders?|strips?|fingers?)/,'🍗'],[/coconut water/,'🥥'],[/sweet potato/,'🍠']];
+const FEMO_GEN=/^(fast foods?|restaurant|snacks?|beverages?|candies|babyfood|usda commodity|alcoholic beverage|school lunch|cereals ready-to-eat|[a-z]+, [a-z]+)$|^(kfc|popeyes|mcdonald's|burger king|wendy's|taco bell|subway|pizza hut|domino's|papa john's|little caesars|chick-fil-a|denny's|applebee's|olive garden|t\.g\.i\. friday's|carrabba's)$/;
+const FEMO_CAT={fast:'🍔',egg:'🥚',fish:'🐟',sweet:'🍰',drink:'🥤',dairy:'🥛',meat:'🍗',grain:'🍚',bread:'🍞',fruit:'🍎',veg:'🥗',fat:'🥜',quick:'⚡',other:'🍽️'};
+function foodEmoji(f){const n=String(f&&f.name||'').toLowerCase(); if(!n) return '🍽️'; if(f&&f.ds&&f.ds.t==='quick'||n==='quick add') return '⚡';
+  for(const [re,e] of FEMO_OVR) if(re.test(n)) return e;
+  /* the head noun decides: "Tuna Mayo Baguette" is bread, "Prawns with Oyster Sauce" is prawns, "Cereals, oats, …" is cereal */
+  const raw=String(f.name).split(',').map(x=>x.trim()), segs=raw.filter((x,i)=>i===raw.length-1||!(FEMO_GEN.test(x.toLowerCase())||/^[^a-z]*[A-Z]{3}[^a-z]*$/.test(x)));
+  const head=segs[0].toLowerCase().split(/ (?:served |topped )?with | on a | in a /)[0].trim(), w=head.split(/\s+/);
+  for(const t of [w[w.length-1],w.slice(-2).join(' '),head,n]) for(const [re,e] of FEMO) if(re.test(t)) return e;
+  return FEMO_CAT[catOf(n)]||'🍽️'}
+
 function thumb(f,size){
   if(!(f&&isImg(f.img))&&!size) return '';
   const s=size?` style="width:${size}px;height:${size}px;border-radius:${Math.round(size/4)}px"`:'';
-  if(f&&isImg(f.img)) return `<span class="thumb"${s}><img src="${esc(f.img)}" alt="" decoding="async" loading="lazy" onerror="this.remove()"></span>`;
-  const c=catOf(f&&f.name);
-  return `<span class="thumb"${s} style="--tc:${GC[c]};${size?`width:${size}px;height:${size}px;border-radius:${Math.round(size/4)}px`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[c]}</svg></span>`;
+  if(f&&isImg(f.img)) return `<span class="thumb emo"${size?` style="width:${size}px;height:${size}px;border-radius:${Math.round(size/4)}px;font-size:${Math.round(size*.56)}px"`:''}><span aria-hidden="true">${foodEmoji(f)}</span><img src="${esc(f.img)}" alt="" decoding="async" loading="lazy" onerror="this.remove()"></span>`;   /* the emoji shows if the photo fails */
+  return `<span class="thumb emo"${size?` style="width:${size}px;height:${size}px;border-radius:${Math.round(size/4)}px;font-size:${Math.round(size*.56)}px"`:''} aria-hidden="true">${foodEmoji(f)}</span>`;
 }
 const MEAL_ICON={
   breakfast:'<path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 7V4.5M5.6 10.6 4 9M18.4 10.6 20 9"/>',
@@ -4261,7 +4347,7 @@ async function renderToday(){
     <div class="badge" data-sync hidden><i></i><span></span></div>
     ${dense?energySummary(t,P,S.date)+(groups||''):tankHero(t,P,M)}
     ${isToday&&P.tDay!==0?yesterdayPrompt():''}${isToday&&P.tFits!==0?fitsLine(left,pLeft):''}${isToday&&P.tFits!==0&&checkinDue()?checkinCard():''}
-    ${weighRow(isToday)}
+    ${weighRow(isToday)}${stepsRow(day,isToday)}
     ${whoopCard(isToday)}
     ${gameCard(isToday)}
     ${isToday&&P.tWeek!==0?'<div id="weekRow"></div>':''}
@@ -4331,7 +4417,124 @@ function waterCard(day,prev){
 }
 async function addWater(d){
   const day=await getDay(S.date), was=(day.water&&+day.water.ml)||0, ml=Math.max(0,was+d); day.water={ml,u:Date.now()}; saveDay(day);
-  const el=$('#waterCard'); if(el){el.outerHTML=waterCard(day,motionOK()?was:null); playMotion($('#waterCard'))} haptic();
+  const el=$('#waterCard'); if(el){el.outerHTML=waterCard(day,motionOK()?was:null); playMotion($('#waterCard'))} else renderToday(); haptic();
+}
+
+/* ---------- Steps (v74): typed in by hand and kept on the day, like water ---------- */
+let stepsEdit=false;
+const stepGoal=()=>Math.max(1000,+S.profile.stepGoal||8000);
+const daySteps=day=>(day&&day.steps&&+day.steps.n)||0;
+function stepsInput(n){return `<div class="dl-weighin"><input type="number" id="stepsIn" inputmode="numeric" step="1" min="0" enterkeyhint="done" placeholder="Steps today" aria-label="Steps" value="${n||''}"><button class="btn" data-act="stepsSave">Save</button><button class="btn tint" data-act="stepsCancel">Cancel</button></div>`}
+function stepsRow(day,isToday){
+  const n=daySteps(day), g=stepGoal();
+  if(stepsEdit) return `<div class="gap" style="height:10px"></div>${stepsInput(n)}`;
+  if(!n&&!isToday) return '';
+  return `<div class="gap" style="height:10px"></div><button class="dl-weigh" data-act="stepsOpen"><span class="l"><small>Steps</small><b>${n?fmt(n):'Tap to add'}</b></span><span class="r"><small>Goal ${fmt(g)}</small>${n?`<span class="${n>=g?'down':'up'}">${n>=g?'goal hit':fmt(g-n)+' to go'}</span>`:''}</span></button>`;
+}
+/* Cards layout: water and steps side by side under the macros */
+function kDaily(day,isToday){
+  const P=S.profile, wg=Math.max(250,+P.wml||3000), ml=(day.water&&+day.water.ml)||0, n=daySteps(day), g=stepGoal();
+  if(!isToday&&!ml&&!n&&!stepsEdit) return '';
+  const bar=(v,goal,c)=>`<div class="k-bar" style="--c:${c}"><i style="width:${goal?Math.min(100,v/goal*100):0}%"></i></div>`, L=v=>(v/1000).toLocaleString('en-GB',{maximumFractionDigits:2});
+  return `<div class="k-daily"><section class="k-card k-wa"><h3>💧 Water</h3>${bar(ml,wg,'#64b5ff')}<p><b class="num">${L(ml)}</b> / ${L(wg)} L</p>
+      <div class="k-wbtn"><button data-act="water" data-v="-250" aria-label="Remove 250 ml"${ml?'':' disabled'}>−</button><button data-act="water" data-v="250" aria-label="Add 250 ml">+ 250 ml</button></div></section>
+    <section class="k-card k-st">${stepsEdit?`<h3>👟 Steps</h3>${stepsInput(n)}`:`<button class="k-stb" data-act="stepsOpen" aria-label="Steps ${n}, tap to change"><h3>👟 Steps</h3>${bar(n,g,'#ffb340')}<p><b class="num">${n?fmt(n):'0'}</b> / ${fmt(g)}</p><small>${n?(n>=g?'Goal hit':'Tap to update'):'Tap to add'}</small></button>`}</section></div>`;
+}
+async function saveSteps(){
+  const raw=$('#stepsIn')?$('#stepsIn').value.trim():'', v=Math.round(+raw);
+  if(raw===''||!(v>=0&&v<=100000)){toast('Enter your steps, 0 to 100,000'); $('#stepsIn')&&$('#stepsIn').focus(); return}
+  const day=await getDay(S.date); day.steps={n:v,u:Date.now()}; saveDay(day); stepsEdit=false; haptic('confirm'); renderToday();
+}
+
+/* ---------- Insights (v74): last 7 or 30 days, and the same numbers as a PDF ---------- */
+let insP='w';
+function insData(n){
+  const T=TODAY(), P=S.profile, H=S.hist||{}, days=[...Array(n)].map((_,i)=>addDays(T,i-n+1));
+  const rows=days.map(d=>{const day=S.days[d]||H[d], t=day?totals(day):{kcal:0,p:0,c:0,f:0};
+    return {d,logged:!!(day&&day.entries.length),kcal:t.kcal,p:t.p,c:t.c,f:t.f,water:(day&&day.water&&+day.water.ml)||0,steps:daySteps(day),entries:day?day.entries:[]}});
+  const done=rows.filter(r=>r.logged&&r.d!==T), avg=(L,k)=>L.length?L.reduce((a,r)=>a+r[k],0)/L.length:null;
+  const wl=[...S.weights.list].sort((a,b)=>a.date<b.date?-1:1).filter(p=>p.date>=days[0]&&p.date<=T);
+  const wRows=rows.filter(r=>r.water>0), sRows=rows.filter(r=>r.steps>0);
+  const gym=Object.values(S.wk||{}).filter(w=>w&&!w.deleted&&w.end&&w.date>=days[0]&&w.date<=T).length;
+  const fc=new Map(); rows.forEach(r=>r.entries.forEach(e=>{const k=String(e.name||'').split(',')[0].trim(); if(!k) return; const o=fc.get(k)||{name:k,n:0,kcal:0,f:e}; o.n++; o.kcal+=e.kcal*(+e.qty||1); fc.set(k,o)}));
+  return {n,days,rows,done,P,from:days[0],to:T,
+    kcal:avg(done,'kcal'),p:avg(done,'p'),c:avg(done,'c'),f:avg(done,'f'),
+    onCal:done.filter(r=>Math.abs(r.kcal-P.kcal)<=P.kcal*0.1).length, onP:done.filter(r=>r.p>=P.p*0.9).length,
+    water:avg(wRows,'water'),steps:avg(sRows,'steps'),stepDays:sRows.length,stepHit:sRows.filter(r=>r.steps>=stepGoal()).length,
+    wFirst:wl.length?wl[0]:null,wLast:wl.length?wl[wl.length-1]:null,gym,
+    top:[...fc.values()].sort((a,b)=>b.n-a.n||b.kcal-a.kcal).slice(0,5)};
+}
+function insightsCard(){
+  const D=insData(insP==='m'?30:7), P=D.P, g=stepGoal(), mx=Math.max(g,...D.rows.map(r=>r.steps))*1.08;
+  const st=(k,v,sub)=>`<div class="stat"><span>${k}</span><b>${v}</b><small>${sub}</small></div>`;
+  const dw=D.wFirst&&D.wLast&&D.wFirst.date!==D.wLast.date?D.wLast.kg-D.wFirst.kg:null;
+  const bars=D.rows.map((r,i)=>`<span class="ins-b${r.steps>=g?' hit':''}${r.d===D.to?' td':''}" title="${shortDate(r.d)}: ${fmt(r.steps)} steps"><i style="height:${r.steps?Math.max(3,r.steps/mx*100):0}%"></i>${D.n===7?`<small>${new Date(r.d+'T12:00').toLocaleDateString('en',{weekday:'narrow'})}</small>`:''}</span>`).join('');
+  return `<div class="gap"></div><h2 class="sec">Insights</h2>
+  <div class="seg" role="group" aria-label="Period" style="margin:0 0 10px"><button data-act="insP" data-v="w" aria-pressed="${insP==='w'}">Week</button><button data-act="insP" data-v="m" aria-pressed="${insP==='m'}">Month</button></div>
+  <section class="card"><div class="stats ins-stats">
+    ${st('Avg calories',D.kcal==null?'–':fmt(D.kcal),`goal ${fmt(P.kcal)}`)}
+    ${st('Avg protein',D.p==null?'–':r0(D.p)+' g',`goal ${P.p} g`)}
+    ${st('Days logged',D.done.length,`of the last ${D.n-1}`)}
+    ${st('On calories',D.onCal,'days within 10%')}
+    ${st('Protein hit',D.onP,'days at 90%+')}
+    ${st('Gym',D.gym,D.gym===1?'session':'sessions')}
+    ${st('Avg water',D.water==null?'–':(D.water/1000).toLocaleString('en-GB',{maximumFractionDigits:1})+' L',`goal ${((+P.wml||3000)/1000).toLocaleString('en-GB',{maximumFractionDigits:1})} L`)}
+    ${st('Avg steps',D.steps==null?'–':fmt(D.steps),`${D.stepHit}/${D.stepDays} at goal`)}
+    ${st('Weight',dw==null?'–':(dw>0?'+':'')+bNum(dw).toFixed(1)+' '+bU(),dw==null?'log 2 weigh-ins':'over this period')}</div>
+    <p class="bk-t" style="margin-top:14px">Steps · goal ${fmt(g)}</p>
+    <div class="ins-bars${D.n>7?' m':''}" role="img" aria-label="Steps per day for the last ${D.n} days"><b class="ins-goal" style="bottom:${g/mx*100}%"></b>${bars}</div>
+    ${D.top.length?`<p class="bk-t" style="margin-top:14px">Most logged</p><ul class="ins-top">${D.top.map(f=>`<li>${thumb(f.f,28)}<span>${esc(f.name)}</span><small>${f.n}×</small></li>`).join('')}</ul>`:''}
+    <button class="btn tint" data-act="pdf" style="margin-top:14px">Export ${insP==='m'?'Month':'Week'} as PDF</button></section>
+  <p class="foot">Averages leave out today and days with nothing logged. Steps are the ones you type in on Today.</p>`;
+}
+/* A real PDF, built by hand: text, lines and filled boxes in Helvetica. No library, works offline. */
+const pdfTxt=t=>String(t==null?'':t).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,'-').replace(/×/g,'x').replace(/…/g,'...').replace(/[^\x20-\x7e]/g,'').replace(/[\\()]/g,'\\$&');
+function makePDF(draw){
+  const W=595,H=842,pages=[]; let ops=[];
+  const c=a=>a.map(x=>(+x).toFixed(3)).join(' ');
+  const api={W,H,
+    text(x,y,t,o={}){ops.push(`BT /${o.bold?'F2':'F1'} ${o.size||10} Tf ${c(o.color||[0,0,0])} rg ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${pdfTxt(t)}) Tj ET`)},
+    rtext(x,y,t,o={}){const s=o.size||10; this.text(x-pdfTxt(t).length*s*(o.bold?0.56:0.52),y,t,o)},
+    rect(x,y,w,h,col){ops.push(`${c(col)} rg ${x.toFixed(1)} ${(H-y-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`)},
+    line(x1,y1,x2,y2,col=[.85,.85,.85],wd=.6){ops.push(`${c(col)} RG ${wd} w ${x1.toFixed(1)} ${(H-y1).toFixed(1)} m ${x2.toFixed(1)} ${(H-y2).toFixed(1)} l S`)},
+    page(){pages.push(ops.join('\n')); ops=[]}};
+  draw(api); if(ops.length) api.page();
+  const obj=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids=[];
+  pages.forEach(st=>{const pi=obj.length+1; kids.push(pi+' 0 R'); obj.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pi+1} 0 R >>`); obj.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`)});
+  obj[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n'; const off=[]; obj.forEach((o,i)=>{off.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length; out+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${obj.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  return new TextEncoder().encode(out);
+}
+async function exportPDF(){
+  if(!S.hist) await loadHist(); if(!S.wkLoaded) await loadWorkouts();
+  const D=insData(insP==='m'?30:7), P=D.P, nm=String(P.name||'').trim(), g=stepGoal(), L1=v=>(v/1000).toFixed(1);
+  const ink=[.11,.11,.12], mute=[.45,.45,.48], blue=[.04,.52,1], green=[.19,.7,.35], red=[.9,.3,.3], soft=[.95,.95,.97];
+  const bytes=makePDF(p=>{
+    let y=56; p.text(48,y,'Fuel',{size:24,bold:true,color:ink}); p.rtext(547,y,`${insP==='m'?'Monthly':'Weekly'} report`,{size:12,color:mute});
+    y+=20; p.text(48,y,`${nm?nm+' - ':''}${dateLong(D.from)} to ${dateLong(D.to)}`,{size:11,color:mute}); y+=18; p.line(48,y,547,y);
+    const kv=[['Avg calories',D.kcal==null?'-':`${fmt(D.kcal)} kcal`,`goal ${fmt(P.kcal)}`],['Avg protein',D.p==null?'-':`${r0(D.p)} g`,`goal ${P.p} g`],['Avg carbs / fat',D.c==null?'-':`${r0(D.c)} g / ${r0(D.f)} g`,`goal ${P.c} g / ${P.f} g`],
+      ['Days logged',`${D.done.length} of ${D.n-1}`,'today not counted'],['Calories on target',`${D.onCal} days`,'within 10% of goal'],['Protein hit',`${D.onP} days`,'90% of goal or more'],
+      ['Avg water',D.water==null?'-':`${L1(D.water)} L`,`goal ${L1(+P.wml||3000)} L`],['Avg steps',D.steps==null?'-':fmt(D.steps),`${D.stepHit} of ${D.stepDays} days at ${fmt(g)}`],
+      ['Gym sessions',String(D.gym),''],['Weight',D.wLast?`${bTxt(D.wLast.kg)}`:'-',D.wFirst&&D.wLast&&D.wFirst.date!==D.wLast.date?`${(D.wLast.kg-D.wFirst.kg>0?'+':'')+bNum(D.wLast.kg-D.wFirst.kg).toFixed(1)} ${bU()} over the period`:'']];
+    y+=26; kv.forEach(([k,v,s],i)=>{const x=i%2?310:48, yy=y+Math.floor(i/2)*46; p.text(x,yy,k,{size:9,color:mute}); p.text(x,yy+15,v,{size:14,bold:true,color:ink}); if(s) p.text(x,yy+28,s,{size:8,color:mute})});
+    y+=Math.ceil(kv.length/2)*46+6; p.line(48,y,547,y);
+    y+=22; p.text(48,y,'Day by day',{size:13,bold:true,color:ink});
+    const cols=[[48,'Date',0],[170,'Calories',1],[300,'Protein',1],[350,'Carbs',1],[395,'Fat',1],[445,'Water',1],[495,'Steps',1],[547,'Weight',1]];
+    const head=()=>{y+=20; cols.forEach(([x,t,r])=>r?p.rtext(x,y,t,{size:8,bold:true,color:mute}):p.text(x,y,t,{size:8,bold:true,color:mute})); y+=6};
+    const foot=()=>p.text(48,812,`Made with Fuel on ${dateLong(TODAY())}. Averages leave out today and days with nothing logged.`,{size:8,color:mute});
+    head(); const rh=D.n>7?17:22, kmax=Math.max(P.kcal*1.3,...D.rows.map(r=>r.kcal));
+    D.rows.forEach((r,i)=>{y+=rh; if(y>790){foot(); p.page(); y=40; head(); y+=rh} if(i%2===0) p.rect(44,y-rh+5,507,rh,soft);
+      const wt=S.weights.list.find(w=>w.date===r.d), over=r.kcal>P.kcal*1.1;
+      p.text(48,y,new Date(r.d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),{size:9,color:ink});
+      if(r.kcal){p.rect(122,y-7,Math.max(1,r.kcal/kmax*48),6,over?red:blue); p.rtext(210,y,fmt(r.kcal),{size:9,color:ink})} else p.rtext(210,y,'-',{size:9,color:mute});
+      [[300,r.kcal?r0(r.p)+' g':'-'],[350,r.kcal?r0(r.c)+' g':'-'],[395,r.kcal?r0(r.f)+' g':'-'],[445,r.water?L1(r.water)+' L':'-'],[488,r.steps?fmt(r.steps):'-'],[547,wt?bTxt(wt.kg):'-']].forEach(([x,t])=>p.rtext(x,y,t,{size:9,color:t==='-'?mute:ink}));
+      if(r.steps>=g) p.rect(491,y-6.5,4,4,green)});
+    y+=24; p.line(48,y,547,y);
+    if(D.top.length){if(y>700){foot(); p.page(); y=40} y+=22; p.text(48,y,'Most logged foods',{size:13,bold:true,color:ink}); D.top.forEach(f=>{y+=16; p.text(48,y,f.name.slice(0,70),{size:10,color:ink}); p.rtext(547,y,`${f.n}x - ${fmt(f.kcal)} kcal`,{size:10,color:mute})})}
+    foot();
+  });
+  await saveFile(`Fuel ${insP==='m'?'month':'week'} ${D.to}.pdf`,bytes,'application/pdf');
 }
 async function deleteEntry(id,li){
   const day=await getDay(S.date), e=day.entries.find(x=>x.id===id); if(!e) return;
@@ -4339,7 +4542,7 @@ async function deleteEntry(id,li){
   const done=()=>{renderToday(); toastUndo(`Deleted ${e.name}`,async()=>{const d=await getDay(S.date); d.entries.push({...e,id:uid(),u:Date.now()}); saveDay(d); renderToday()})};
   if(li&&!matchMedia('(prefers-reduced-motion: reduce)').matches){li.style.height=li.offsetHeight+'px'; li.classList.add('gone'); requestAnimationFrame(()=>{li.style.height='0px'}); setTimeout(done,260)} else done();
 }
-async function setDate(d){S.date=d; weighEdit=false; selIds=null; fitI=0; await renderToday(); window.scrollTo({top:0})}
+async function setDate(d){S.date=d; weighEdit=false; stepsEdit=false; selIds=null; fitI=0; await renderToday(); window.scrollTo({top:0})}
 
 /* ---------- AI ---------- */
 function renderAI(){
@@ -4910,6 +5113,7 @@ async function renderProgress(){
       ${lookDense()?stackChart(rows,P.kcal):barChart(rows,P.kcal)}</section>
     <p class="foot">${lookDense()?'Each bar is a day’s calories split by protein, carbs and fat. A red line means more than 10% over. Today is faded and isn’t in the averages.':'One dot is a tenth of your goal. Red means more than 10% over it. Today is hollow and isn’t in the averages.'}</p>
     ${weekCard()}
+    ${insightsCard()}
     ${whoopSection()}
     ${lg.length?(()=>{const pk=avg('p')*4,fk=avg('f')*9,ck=avg('c')*4,gk=P.p*4+P.f*9+P.c*4||1;
       return `<div class="gap"></div><h2 class="sec">Average Day</h2><section class="card tipbox"><p class="bk-t">Where calories come from</p>${stackBar([{name:'Protein',color:'var(--c-p)',v:pk,g:avg('p'),goal:Math.round(P.p*4/gk*100)},{name:'Carbs',color:'var(--c-c)',v:ck,g:avg('c'),goal:Math.round(P.c*4/gk*100)},{name:'Fat',color:'var(--c-f)',v:fk,g:avg('f'),goal:Math.round(P.f*9/gk*100)}],'Average share of calories from protein, carbs and fat',(v,s)=>r0(s.g)+' g')}</section>`})():''}
@@ -5401,7 +5605,7 @@ function renderSettings(){
   $('#smallTitle').textContent='Settings';
   $('#v-settings').innerHTML=`<div class="titlebar"><h1 class="large">Settings</h1></div><div class="gap" style="height:14px"></div>
     <h2 class="sec">Daily Goals</h2>
-    <ul class="list">${row('kcal','Calories','kcal')}${row('p','Protein','g')}${row('c','Carbs','g')}${row('f','Fat','g')}${row('fbg','Fiber','g')}${row('wml','Water','ml')}</ul>
+    <ul class="list">${row('kcal','Calories','kcal')}${row('p','Protein','g')}${row('c','Carbs','g')}${row('f','Fat','g')}${row('fbg','Fiber','g')}${row('wml','Water','ml')}${row('stepGoal','Steps','steps')}</ul>
     ${(()=>{const t=calcTargets(P); return t&&(Math.abs(t.kcal-P.kcal)>=20||Math.abs(t.p-P.p)>=5)?`<p class="foot">From your stats: about ${fmt(t.tdee)} kcal maintenance, so ${fmt(t.kcal)} kcal and ${t.p} g protein for your goal. <button class="txtbtn inl" data-act="useSuggested">Use these</button></p>`:t?`<p class="foot">Matches your stats: about ${fmt(t.tdee)} kcal maintenance.</p>`:''})()}
     ${Math.abs(mk-P.kcal)>40?`<p class="foot">Your macros add up to ${fmt(mk)} kcal.</p>`:''}
     <div class="gap" style="height:14px"></div><h2 class="sec">Your Goal</h2>
@@ -5870,6 +6074,11 @@ document.addEventListener('click',async ev=>{
     case 'saveMeal': saveMeal(); break;
     case 'manualAdd': manualAdd(); break;
     case 'water': addWater(+v); break;
+    case 'stepsOpen': stepsEdit=true; renderToday().then(()=>{const i=$('#stepsIn'); i&&(i.focus(),i.select())}); break;
+    case 'stepsSave': saveSteps(); break;
+    case 'stepsCancel': stepsEdit=false; renderToday(); break;
+    case 'insP': insP=v==='m'?'m':'w'; {const sc=window.scrollY; await renderProgress(); window.scrollTo(0,sc)} haptic(); break;
+    case 'pdf': exportPDF().catch(()=>toast('The PDF couldn’t be made. Try again.')); break;
     case 'testKey': {const i=$('#s-apikey'); if(i&&i.value.trim()&&i.value.trim()!==apiKey()){i.dispatchEvent(new Event('change',{bubbles:true}))} if(!apiKey()){toast('Paste your key first'); break}
       b.disabled=true; b.querySelector('.t').textContent='Testing…';
       try{const r=await apiSample()('Reply with the single word OK.'); toast(/ok/i.test(r.text)?'Key works':'Key works')}catch(e){toast(e.code==='bad_key'?'That key was turned down'+(e.detail?` (${e.detail})`:''):e.code==='offline'?'No internet right now':e.code==='timeout'?'No answer after 25 seconds. Check your connection, then try again.':e.code==='rate_limited'?'Busy or out of free uses for now'+(e.detail?` (${e.detail})`:''):isGoogleKey(apiKey())?`Google said: ${e.detail||'no answer'}`:'Couldn’t reach Anthropic. Try again.')}
@@ -6120,6 +6329,7 @@ function kalToday(day,t,P,isToday,st){
   <div class="k-macros">${K_M.map(([k,n,ic,c])=>`<section class="k-card k-m k-${k}"><h3>${ic} ${n}</h3>${bar(t[k],P[k],c)}<p><b class="num">${r0(val(t[k],P[k]))}</b> ${rem?'g left':`/ ${r0(P[k])}g`}</p></section>`).join('')}</div>
   ${kProtein(t,P,isToday)}
   <div class="k-seg" role="group" aria-label="Show"><button data-kl="mode" data-v="c" aria-pressed="${!rem}">Consumed</button><button data-kl="mode" data-v="r" aria-pressed="${rem}">Remaining</button></div>
+  ${kDaily(day,isToday)}
   ${kUsual(isToday)}${kBackup(isToday)}
   <h2 class="k-h">Meals (${es.length})${estK>20?`<small class="k-estn">${fmt(estK)} kcal estimated</small>`:''}</h2>${meals}
   ${weighRow(isToday)}${S.profile.tGame===1?gameCard(isToday):''}
@@ -6161,7 +6371,7 @@ let kpChain='';
 const K_BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>', K_GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>', K_MARK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const kChips=(k,p,f,c)=>`<span class="k-chips"><i class="kc-k">🔥 ${fmt(k)}</i><i class="kc-p">🍗 ${r0(p)}g</i><i class="kc-f">🥑 ${r0(f)}g</i><i class="kc-c">🌾 ${r0(c)}g</i></span>`;
 function kpRow(f,i){const off=f.ds&&f.ds.t==='off', mine=!off&&S.foods.custom.some(x=>foodKey(x)===foodKey(f));
-  return `<li><button class="k-pr" data-kl="kpick" data-v="${i}">${off&&!isImg(f.img)?`<span class="k-bag">${K_BAG}</span>`:thumb(f,52)}<span class="k-mt"><b>${esc(f.name)}</b><small>${off?'':srcTag(f)}${esc(f.serving||'')}${f.ds&&f.ds.uae?' <span class="ds ds-uae">UAE</span>':''}</small>${kChips(f.kcal,f.p,f.f,f.c)}</span>${off?`<span class="k-src" aria-label="Open Food Facts">${K_GLOBE}</span>`:mine?`<span class="k-src mine" aria-label="In your pantry">${K_MARK}</span>`:''}</button></li>`}
+  return `<li><button class="k-pr" data-kl="kpick" data-v="${i}">${thumb(f,52)}<span class="k-mt"><b>${esc(f.name)}</b><small>${off?'':srcTag(f)}${esc(f.serving||'')}${f.ds&&f.ds.uae?' <span class="ds ds-uae">UAE</span>':''}</small>${kChips(f.kcal,f.p,f.f,f.c)}</span>${off?`<span class="k-src" aria-label="Open Food Facts">${K_GLOBE}</span>`:mine?`<span class="k-src mine" aria-label="In your pantry">${K_MARK}</span>`:''}</button></li>`}
 function kpShow(){
   const q=$('#kpQ').value.trim(), box=$('#kpRes'), T=KP_T[kpM], ql=q.toLowerCase(), hit=f=>!ql||ql.split(/\s+/).every(t=>f.name.toLowerCase().includes(t));
   const list=(L,h)=>{kpL=L; box.innerHTML=L.length?`${h?`<h3 class="k-sub">${h}</h3>`:''}<ul class="k-meals">${L.map(kpRow).join('')}</ul>`:`<div class="k-empty k-pe"><div class="k-ei">${K_MAG}</div><h3>${q?'No matches':T[2]}</h3><p>${q?'Try another word, or scan the barcode.':T[3]}</p></div>`};
