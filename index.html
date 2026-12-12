@@ -1875,6 +1875,26 @@ body[data-look="cards"] .tb-on{display:none}
 .k-sort button{flex:none;border:1.5px solid var(--sep);background:#1d1f27;color:var(--label2);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700}
 .k-sort button[aria-pressed="true"]{background:rgba(48,176,255,.16);border-color:rgba(48,176,255,.5);color:#30b0ff}
 .k-flag{color:#ff9f0a;font-size:13px;margin:-6px 0 10px}.k-hint a{color:#30b0ff}
+/* recipes (v75) */
+.rc-h{margin:6px 0 14px}
+.rc-fl{display:grid;gap:6px;margin-bottom:14px}.rc-fl small,.rc-amt small{color:var(--label2);font-weight:700}
+.rc-fl input{background:#1d1f27;border:1.5px solid var(--sep);border-radius:14px;padding:14px;font:inherit;font-size:18px;font-weight:700;color:var(--label);width:100%;box-sizing:border-box;outline:none}
+.rc-amt{grid-template-columns:1fr 1fr;margin-bottom:6px}
+.rc-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;background:#1d1f27;border:1.5px solid var(--sep);border-radius:14px;overflow:hidden}
+.rc-step button{height:52px;border:0;background:none;color:var(--label);font:600 24px var(--font)}
+.rc-step output{border:0!important;background:none!important;padding:0!important}
+.rc-ing li{display:grid;grid-template-columns:46px minmax(0,1fr) auto 32px;align-items:center;gap:10px;padding:8px 0}
+.rc-ing .k-mt{display:grid;gap:2px;min-width:0}.rc-ing .k-mt b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-ing .k-mt small{color:var(--label2);font-size:13px}
+.rc-q{display:flex;align-items:center;gap:4px;background:#1d1f27;border:1.5px solid var(--sep);border-radius:12px;padding:0 8px}
+.rc-q input{width:56px;border:0;background:none;color:var(--label);font:700 16px var(--num);text-align:right;padding:9px 0;outline:none}.rc-q small{color:var(--label2);font-size:13px}
+.rc-x{width:32px;height:32px;border:0;border-radius:99px;background:var(--fill);color:var(--label2);font-size:13px}
+.rc-none{color:var(--label2);font-size:15px;margin:4px 0 12px}
+.rc-add{margin-top:8px;color:var(--label)}
+.rc-whole{color:var(--label2);font-size:14px;margin:10px 2px 16px}
+.rc-delr{color:#ff453a}
+.k-ing{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.k-ing li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.k-ing li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.k-ing small{color:var(--label2);font:600 13px var(--num)}
+.k-edit{width:100%;border:1.5px solid var(--sep);background:#1d1f27;border-radius:16px;padding:14px;font:inherit;font-weight:700;color:var(--label);margin:4px 0 16px}
 /* water + steps (v74) */
 .k-daily{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .k-wa{background:rgba(100,181,255,.12)}.k-st{background:rgba(255,179,64,.12)}
@@ -4745,6 +4765,7 @@ function renderResults(){
   }
   const R=$('#results'); if(R._h!==html){R.innerHTML=html; R._h=html}
   if(typeof kpMirror==='function') kpMirror();
+  if(typeof rcMirror==='function') rcMirror();
 }
 /* Results that arrive late (USDA list, online databases) never redraw the list under a finger:
    a tap that started on the old list finishes first, then the list updates. */
@@ -6340,6 +6361,7 @@ function kalSheet(){let s=$('#kalSheet'); if(s) return s; s=document.createEleme
   s.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-label="Log a new meal"><div class="grab"><div class="grabber"></div></div><div class="sheet-body k-log">
   <h2>Log a new meal</h2><button class="k-sbtn" data-kl="find">${K_MAG}<span>Search foods, restaurants, products…</span></button>
   <button class="k-rbtn" data-kl="rests"><span>🍔</span><b>Restaurants</b><small>McDonald’s, KFC, Five Guys and more</small>${CHEV}</button>
+  <button class="k-rbtn" data-kl="recipes"><span>📖</span><b>Recipes</b><small>Your recipes and saved meals</small>${CHEV}</button>
   <button class="k-rbtn" data-kl="menu"><span aria-hidden="true">${MS_ICON}</span><b>Scan a Menu</b><small>Best dishes for what’s left</small>${CHEV}</button>
   <div class="k-g4">${[['photo','📸','Photo','ai'],['code',K_BARS,'Barcode','bl'],['text','💬','Describe','ai'],['voice','🎤','Voice','ai']].map(([k,i,a,c])=>`<button class="k-t" data-kl="${k}"><span class="k-ic ${c}">${i}</span><b>${a}</b></button>`).join('')}</div>
   <div id="kalSheetUsual"></div>
@@ -6366,7 +6388,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kl]'); if(
 });
 /* Products: packaged foods from Open Food Facts (UAE first), plus your saved products when the box is empty */
 let kpT=0, kpN=0, kpL=[], kpM='prod';
-const KP_T={all:['Search foods','Search foods, dishes, restaurants…','Search everything','Fuel’s foods, UAE restaurants, USDA and packaged products.'],prod:['Products','Search for a product…','Find a packaged product','Search by name or brand. UAE products come first.'],meals:['Meals','Search your favourites…','No saved meals yet','Star a food when you log it and it shows here.'],hist:['History','Search past foods…','Nothing logged yet','Foods you log show up here.'],rest:['Restaurants','Search restaurants or dishes…','No restaurants loaded','Check your connection and try again.']};
+const KP_T={all:['Search foods','Search foods, dishes, restaurants…','Search everything','Fuel’s foods, UAE restaurants, USDA and packaged products.'],prod:['Products','Search for a product…','Find a packaged product','Search by name or brand. UAE products come first.'],meals:['Meals','Search your favourites…','No saved meals yet','Star a food when you log it and it shows here.'],hist:['History','Search past foods…','Nothing logged yet','Foods you log show up here.'],rest:['Restaurants','Search restaurants or dishes…','No restaurants loaded','Check your connection and try again.'],recipes:['Recipes','Search your recipes and meals…','No recipes yet','Add the ingredients once and log a serving in one tap.']};
 let kpChain='';
 const K_BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>', K_GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>', K_MARK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const kChips=(k,p,f,c)=>`<span class="k-chips"><i class="kc-k">🔥 ${fmt(k)}</i><i class="kc-p">🍗 ${r0(p)}g</i><i class="kc-f">🥑 ${r0(f)}g</i><i class="kc-c">🌾 ${r0(c)}g</i></span>`;
@@ -6376,6 +6398,9 @@ function kpShow(){
   const q=$('#kpQ').value.trim(), box=$('#kpRes'), T=KP_T[kpM], ql=q.toLowerCase(), hit=f=>!ql||ql.split(/\s+/).every(t=>f.name.toLowerCase().includes(t));
   const list=(L,h)=>{kpL=L; box.innerHTML=L.length?`${h?`<h3 class="k-sub">${h}</h3>`:''}<ul class="k-meals">${L.map(kpRow).join('')}</ul>`:`<div class="k-empty k-pe"><div class="k-ei">${K_MAG}</div><h3>${q?'No matches':T[2]}</h3><p>${q?'Try another word, or scan the barcode.':T[3]}</p></div>`};
   if(kpM==='rest') return kpRest(q);
+  if(kpM==='recipes'){const R=recipes().filter(hit), M=S.foods.favs.filter(f=>!f.recipe&&hit(f)); kpL=[...R,...M];
+    if(!kpL.length){box.innerHTML=q?`<div class="k-empty k-pe"><div class="k-ei">${K_MAG}</div><h3>No matches</h3><p>Try another word.</p></div>`:`<div class="k-empty k-pe"><div class="k-ei">📖</div><h3>${T[2]}</h3><p>${T[3]}</p></div><button class="k-go" data-kl="rcnew">Create a recipe</button>`; return}
+    box.innerHTML=`${R.length?`<h3 class="k-sub">Your recipes</h3><ul class="k-meals">${R.map((f,i)=>kpRow(f,i)).join('')}</ul>`:''}${M.length?`<h3 class="k-sub">Saved meals</h3><ul class="k-meals">${M.map((f,i)=>kpRow(f,R.length+i)).join('')}</ul>`:''}`; return}
   if(kpM==='meals') return list(S.foods.favs.filter(hit));
   if(kpM==='hist') return list(S.foods.recents.filter(hit));
   if(kpM==='all'){ if(!q){const fk=new Set(S.foods.favs.map(foodKey)), L=[...S.foods.favs,...S.foods.recents.filter(f=>!fk.has(foodKey(f)))].slice(0,25); return list(L,S.foods.favs.length?'Favourites and recent':L.length?'Recent':'')}
@@ -6395,7 +6420,7 @@ function kalProducts(m){kpM=m||'prod'; let s=$('#kalProd'); if(!s){s=document.cr
   <label class="k-sbox">${K_MAG}<input id="kpQ" type="search" placeholder="Search for a product…" autocomplete="off" enterkeyhint="search"></label><div id="kpRes"></div></div></div>`;
   document.body.appendChild(s); s.addEventListener('click',e=>{if(e.target===s) closeSheet('#kalProd')});
   $('#kpQ').addEventListener('input',()=>{clearTimeout(kpT); kpT=setTimeout(kpShow,350)})}
-  const T=KP_T[kpM]; $('#kpTitle').textContent=T[0]; $('#kpQ').placeholder=T[1]; $('#kalProd .k-scan').hidden=kpM==='meals'||kpM==='hist'||kpM==='rest'; kpChain=''; kpSort=''; $('#kpQ').value=''; kpF=null; $('#kalProd .k-ph').hidden=false; $('#kalProd .k-sbox').hidden=false; kpShow(); openSheet('#kalProd'); if(kpM==='all') setTimeout(()=>$('#kpQ').focus(),300);
+  const T=KP_T[kpM]; $('#kpTitle').textContent=T[0]; $('#kpQ').placeholder=T[1]; {const sc=$('#kalProd .k-scan'); sc.hidden=kpM==='meals'||kpM==='hist'||kpM==='rest'; if(kpM==='recipes'){sc.dataset.kl='rcnew'; sc.innerHTML='＋ New recipe'} else if(sc.dataset.kl!=='code'){sc.dataset.kl='code'; sc.innerHTML=K_BARS+'Scan barcode'}} kpChain=''; kpSort=''; $('#kpQ').value=''; kpF=null; $('#kalProd .k-ph').hidden=false; $('#kalProd .k-sbox').hidden=false; kpShow(); openSheet('#kalProd'); if(kpM==='all') setTimeout(()=>$('#kpQ').focus(),300);
 }
 let kpF=null, kpAmt=0, kpMeal='', kpSave=true;
 const K_MEALI=['🌅','☀️','🌙','⚡'], K_MEALC=['#8a3a12','#8a4b0e','#4a23a8','#9b1b4f'];
@@ -6403,12 +6428,13 @@ function kpDetail(f){kpF=f; kpAmt=f.sz?+f.sz:1; kpMeal=autoMeal(); kpSave=!S.foo
 function kpDraw(){const f=kpF, un=f.sz?f.un||'g':'× '+(f.serving||'serving'), k=kpAmt/(f.sz?+f.sz:1), box=$('#kpRes'); $('#kalProd .k-ph').hidden=true; $('#kalProd .k-sbox').hidden=true;
   const fact=(cls,ic,v,u,l)=>`<div class="k-fact ${cls}"><span>${ic}</span><span><b class="num">${v}</b> <small>${u}</small><em>${l}</em></span></div>`;
   box.innerHTML=`<button class="k-back" data-kl="kback">← Back to results</button>
-  <div class="k-dh"><span class="k-dicon">${K_BAG}</span><h2>${esc(f.name)}</h2></div>
+  <div class="k-dh">${thumb(f,64)}<h2>${esc(f.name)}</h2></div>
   <h3 class="k-lab">Serving Size</h3><div class="k-amt"><label><small>Amount</small><input id="kpA" type="number" inputmode="decimal" min="0" step="any" value="${f.sz?r0(kpAmt):kpAmt}"></label><label><small>Unit</small><output>${un}</output></label></div>
   <h3 class="k-lab" id="kpPer">Nutrition facts for ${f.sz?r0(kpAmt):kpAmt} ${un}</h3>
   <div class="k-facts" id="kpFacts">${fact('kc-k','🔥',fmt(f.kcal*k),'kcal','Calories')}${fact('kc-p','🍗',r1(f.p*k),'g','Protein')}${fact('kc-f','🥑',r1(f.f*k),'g','Fat')}${fact('kc-c','🌾',r1(f.c*k),'g','Carbs')}</div>
   <h3 class="k-lab">Which meal is this?</h3><div class="k-meals4">${mealList().slice(0,4).map(([m,l],i)=>`<button class="k-ml${m===kpMeal?' on':''}" data-kl="kmeal" data-v="${m}"><span style="background:${K_MEALC[i]}">${K_MEALI[i]}</span><b>${esc(l)}</b></button>`).join('')}</div>
-  <button class="k-save${kpSave?' on':''}" data-kl="ksave">${K_MARK}<span>Save to pantry</span><i>✓</i></button>
+  ${f.recipe?`<h3 class="k-lab">Ingredients · makes ${f.recipe.n} serving${f.recipe.n>1?'s':''}</h3><ul class="k-ing">${f.recipe.items.map(i=>{const z=sizeOf(i); return `<li>${thumb(i,28)}<span>${esc(i.name)}</span><small>${z?r0(i.qty*z.sz)+' '+z.un:r1(i.qty)+' srv'}</small></li>`}).join('')}</ul><button class="k-edit" data-kl="rcedit">Edit recipe</button>`
+   :`<button class="k-save${kpSave?' on':''}" data-kl="ksave">${K_MARK}<span>Save to pantry</span><i>✓</i></button>`}
   <button class="k-go" data-kl="kadd">Add to ${S.date===TODAY()?'today’s':'this day’s'} log</button><button class="k-cancel" data-kl="kcancel">Cancel</button>`;
   $('#kpA').addEventListener('input',e=>{kpAmt=Math.max(0,+e.target.value||0); const k2=kpAmt/(f.sz?+f.sz:1), v=[fmt(f.kcal*k2),r1(f.p*k2),r1(f.f*k2),r1(f.c*k2)]; $$('#kpFacts b').forEach((b,i)=>b.textContent=v[i]); $('#kpPer').textContent=`Nutrition facts for ${f.sz?r0(kpAmt):kpAmt} ${un}`});
   $('#kalProd .panel').scrollTop=0; $('#kalProd .sheet-body').scrollTop=0;
@@ -6425,6 +6451,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kl]'); if(
   else if(k==='ksave'){kpSave=!kpSave; b.classList.toggle('on',kpSave)}
   else if(k==='kadd') kpAdd();
   else if(k==='kcancel') closeSheet('#kalProd');
+  else if(k==='rcnew'){closeSheet('#kalProd'); closeSheet('#kalSheet'); setTimeout(()=>rcOpen(null),200)}
+  else if(k==='rcedit'){const f=kpF; closeSheet('#kalProd'); setTimeout(()=>rcOpen(f),200)}
+  else if(k==='recipes'){closeSheet('#kalSheet'); kalProducts('recipes')}
 });
 /* ---------- Photo, Text, Voice, Manual: Kalee-style screens on top of Fuel's own AI pipeline ---------- */
 let kaMeal='', kaImg='', kaItems=[];
@@ -6541,6 +6570,88 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kl]'); if(
   else if(k==='menu'){closeSheet('#kalSheet'); menuPick()}
   else if(k==='kcity'){kpCity=b.dataset.v; kpShow()}
   else if(k==='ksort'){kpSort=b.dataset.v; kpShow()}
+});
+
+
+/* ---------- Recipes (v75): Kalee-style screen. Add the ingredients once, say how many servings it makes,
+   then log a serving in one tap. Saved in the same place as before (S.foods.custom with .recipe), so old recipes show up. ---------- */
+let RC=null, rcL=[];
+const recipes=()=>S.foods.custom.filter(x=>x&&x.recipe);
+function recSheet(){let s=$('#kalRec'); if(s) return s; s=document.createElement('div'); s.className='sheet tall'; s.id='kalRec'; s.hidden=true;
+  s.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-label="Recipe"><div class="grab"><div class="grabber"></div></div><div class="sheet-body k-log" id="rcBody"></div></div>`;
+  document.body.appendChild(s); s.addEventListener('click',e=>{if(e.target===s) closeSheet('#kalRec')});
+  s.addEventListener('input',e=>{const t=e.target; if(!RC) return;
+    if(t.id==='rcNm') RC.name=t.value;
+    else if(t.id==='rcW'){RC.w=Math.max(0,+t.value||0); rcTotals()}
+    else if(t.dataset.rq!=null){const i=RC.items[+t.dataset.rq], z=sizeOf(i), v=Math.max(0,+t.value||0); if(i){i.qty=z?v/z.sz:v; const k=t.closest('li').querySelector('.rc-k'); if(k) k.textContent=`${fmt(i.kcal*i.qty)} kcal · P ${r0(i.p*i.qty)} g`; rcTotals()}}
+    else if(t.id==='rcQ'){clearTimeout(RC.t); RC.t=setTimeout(rcSearch,300)}});
+  return s}
+function rcOpen(f){
+  RC=f&&f.recipe?{name:f.name,n:+f.recipe.n||1,w:+f.recipe.w||0,items:f.recipe.items.map(x=>({...x})),edit:foodKey(f),mode:'edit'}:{name:'',n:2,w:0,items:[],edit:null,mode:'edit'};
+  recSheet(); rcDraw(); openSheet('#kalRec'); if(!f) setTimeout(()=>{const i=$('#rcNm'); i&&i.focus()},350);
+}
+function rcCalc(){const t=sumItems(RC.items), n=Math.max(1,+RC.n||1); return {t,n,k:t.k/n,p:t.p/n,c:t.c/n,f:t.f/n}}
+function rcTotals(){const P=rcCalc(), v=[fmt(P.k),r1(P.p),r1(P.f),r1(P.c)]; $$('#rcFacts b').forEach((b,i)=>b.textContent=v[i]);
+  const w=$('#rcWhole'); if(w) w.textContent=`Whole recipe: ${fmt(P.t.k)} kcal · ${r0(P.t.p)} g protein${RC.w?` · ${r0(RC.w/P.n)} g a serving`:''}`}
+function rcDraw(){
+  const b=$('#rcBody'); if(!b||!RC) return;
+  if(RC.mode==='add'){b.innerHTML=`<button class="k-back" data-rc="back">← Back to recipe</button><h2 class="rc-h">Add an ingredient</h2>
+    <label class="k-sbox">${K_MAG}<input id="rcQ" type="search" placeholder="Search foods, products, restaurants…" autocomplete="off" enterkeyhint="search"></label><div id="rcRes"></div>`;
+    rcSearch(); setTimeout(()=>{const i=$('#rcQ'); i&&i.focus()},200); return}
+  const P=rcCalc(), fact=(cls,ic,v,u,l)=>`<div class="k-fact ${cls}"><span>${ic}</span><span><b class="num">${v}</b> <small>${u}</small><em>${l}</em></span></div>`;
+  b.innerHTML=`<div class="k-ph"><h2>${RC.edit?'Edit recipe':'New recipe'}</h2></div>
+  <label class="rc-fl"><small>Recipe name</small><input id="rcNm" type="text" maxlength="60" placeholder="e.g. Chicken machboos" value="${esc(RC.name)}" autocomplete="off"></label>
+  <div class="k-amt rc-amt"><label><small>Servings it makes</small><span class="rc-step"><button data-rc="n" data-v="-1" aria-label="Fewer servings">−</button><output class="num" id="rcN">${RC.n}</output><button data-rc="n" data-v="1" aria-label="More servings">+</button></span></label>
+    <label><small>Cooked weight (g)</small><input id="rcW" type="number" inputmode="decimal" min="0" placeholder="Optional" value="${RC.w||''}"></label></div>
+  <h3 class="k-lab">Ingredients${RC.items.length?` (${RC.items.length})`:''}</h3>
+  ${RC.items.length?`<ul class="k-meals rc-ing">${RC.items.map((i,n)=>{const z=sizeOf(i); return `<li>${thumb(i,46)}<span class="k-mt"><b>${esc(i.name)}</b><small class="rc-k">${fmt(i.kcal*i.qty)} kcal · P ${r0(i.p*i.qty)} g</small></span>
+      <label class="rc-q"><input type="number" inputmode="decimal" min="0" step="any" data-rq="${n}" value="${z?r0(i.qty*z.sz):r1(i.qty)}" aria-label="Amount of ${esc(i.name)}"><small>${z?z.un:'srv'}</small></label>
+      <button class="rc-x" data-rc="del" data-v="${n}" aria-label="Remove ${esc(i.name)}">✕</button></li>`}).join('')}</ul>`:`<p class="rc-none">No ingredients yet. Add what goes into the whole pot.</p>`}
+  <button class="k-sbtn rc-add" data-rc="add">${K_MAG}<span>Add an ingredient</span></button>
+  <h3 class="k-lab">Nutrition per serving</h3>
+  <div class="k-facts" id="rcFacts">${fact('kc-k','🔥',fmt(P.k),'kcal','Calories')}${fact('kc-p','🍗',r1(P.p),'g','Protein')}${fact('kc-f','🥑',r1(P.f),'g','Fat')}${fact('kc-c','🌾',r1(P.c),'g','Carbs')}</div>
+  <p class="rc-whole" id="rcWhole"></p>
+  <button class="k-go" data-rc="save">${RC.edit?'Save changes':'Save recipe'}</button>
+  ${RC.edit?`<button class="k-cancel rc-delr" data-rc="remove">Delete recipe</button>`:''}<button class="k-cancel" data-rc="close">Cancel</button>`;
+  rcTotals();
+}
+function rcRow(f,i){return `<li><button class="k-pr" data-rc="pick" data-v="${i}">${thumb(f,52)}<span class="k-mt"><b>${esc(f.name)}</b><small>${srcTag(f)}${esc(f.serving||'')}</small>${kChips(f.kcal,f.p,f.f,f.c)}</span></button></li>`}
+function rcSearch(){
+  const box=$('#rcRes'), qi=$('#rcQ'); if(!box||!qi) return; const q=qi.value.trim();
+  if(!q){const seen=new Set(), L=[...S.foods.recents,...S.foods.custom.filter(x=>!x.recipe),...Object.values(S.foods.barcodes)].filter(f=>{const k=foodKey(f); if(!f.name||seen.has(k)) return false; seen.add(k); return true}).slice(0,25);
+    rcL=L; box.innerHTML=L.length?`<h3 class="k-sub">Recent and saved</h3><ul class="k-meals">${L.map(rcRow).join('')}</ul>`:`<div class="k-empty k-pe"><div class="k-ei">${K_MAG}</div><h3>Search for an ingredient</h3><p>Fuel’s foods, USDA, packaged products and restaurants.</p></div>`; return}
+  $('#q').value=q; renderResults(); rcMirror();
+}
+function rcMirror(){const qi=$('#rcQ'); if(!RC||RC.mode!=='add'||!qi) return; const q=qi.value.trim(); if(!q||$('#q').value.trim()!==q) return;
+  rcL=lastResults.slice(0,60); const wait=/live-wait|usda-wait/.test($('#results').innerHTML);
+  $('#rcRes').innerHTML=rcL.length?`<ul class="k-meals">${rcL.map(rcRow).join('')}</ul>${wait?'<p class="k-load">Searching online databases…</p>':''}`:wait?'<p class="k-load">Searching…</p>':`<div class="k-empty k-pe"><div class="k-ei">${K_MAG}</div><h3>No matches</h3><p>Try another word.</p></div>`}
+function rcSave(){
+  const name=String(RC.name||'').trim().replace(/\s+/g,' ').slice(0,60);
+  if(!name){toast('Give your recipe a name'); const i=$('#rcNm'); i&&i.focus(); return}
+  const items=RC.items.filter(i=>+i.qty>0).map(i=>({name:i.name,serving:i.serving,qty:+i.qty,kcal:+i.kcal,p:+i.p,c:+i.c,f:+i.f,src:i.src==='quick'?'quick':'db',...keepX(i),...urlImg(i)}));
+  if(!items.length){toast('Add at least one ingredient'); return}
+  const n=Math.max(1,Math.round(+RC.n||1)), w=Math.max(0,+RC.w||0), tot=sumItems(items), nut={}; if(tot.nx) NUT.forEach(k=>{if(tot[k]!=null) nut[k]=k==='na'?r0(tot[k]/n):r1(tot[k]/n)});
+  const f={name,serving:w?`1 serving (${r0(w/n)} g)`:`1 serving (1/${n} recipe)`,kcal:r0(tot.k/n),p:r1(tot.p/n),c:r1(tot.c/n),f:r1(tot.f/n),...nut,...(w?{sz:r1(w/n),un:'g',mode:'g'}:{}),recipe:{n,w,items,u:Date.now()}};
+  const lower=name.toLowerCase(), olds=S.foods.custom.filter(x=>x.recipe&&(x.name.toLowerCase()===lower||(RC.edit&&foodKey(x)===RC.edit)));
+  olds.forEach(o=>{if(foodKey(o)!==foodKey(f)) addDel(S.foods,'cus:'+foodKey(o))});
+  undel(S.foods,'cus:'+foodKey(f)); S.foods.custom=[f,...S.foods.custom.filter(x=>!olds.includes(x)&&foodKey(x)!==foodKey(f))]; save('foods',S.foods);
+  const was=!!RC.edit; RC=null; haptic('confirm'); closeSheet('#kalRec'); toast(was?`Updated “${name}”`:`Saved “${name}”`);
+  setTimeout(()=>{kalProducts('recipes'); kpDetail(f)},260);
+}
+function rcRemove(){
+  const f=S.foods.custom.find(x=>x.recipe&&foodKey(x)===RC.edit); if(!f){closeSheet('#kalRec'); return}
+  addDel(S.foods,'cus:'+foodKey(f)); S.foods.custom=S.foods.custom.filter(x=>x!==f); save('foods',S.foods); RC=null; closeSheet('#kalRec'); haptic();
+  toastUndo(`Deleted “${f.name}”`,()=>{undel(S.foods,'cus:'+foodKey(f)); S.foods.custom=[f,...S.foods.custom]; save('foods',S.foods)});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rc]'); if(!b||!RC&&b.dataset.rc!=='new') return; const k=b.dataset.rc, v=b.dataset.v;
+  if(k==='n'){RC.n=Math.max(1,Math.min(50,(+RC.n||1)+(+v))); $('#rcN').textContent=RC.n; rcTotals(); haptic()}
+  else if(k==='add'){RC.mode='add'; rcDraw()}
+  else if(k==='back'){RC.mode='edit'; rcDraw()}
+  else if(k==='pick'){const f=rcL[+v]; if(!f) return; const {id,t,u,meal,...x}=f; RC.items.push({...x,qty:1}); RC.mode='edit'; rcDraw(); haptic(); toast(`Added ${f.name.split(',')[0]}`); setTimeout(()=>{const l=$$('#kalRec .rc-ing li'); const last=l[l.length-1]; last&&last.scrollIntoView({block:'center'})},60)}
+  else if(k==='del'){RC.items.splice(+v,1); rcDraw()}
+  else if(k==='save') rcSave();
+  else if(k==='remove') rcRemove();
+  else if(k==='close'){RC=null; closeSheet('#kalRec')}
 });
 
 /* ---------- Menu scan (v73): photo of a menu → the dishes that fit what's left today ----------
