@@ -2204,7 +2204,7 @@ function migrateProfile(){
 function loadLocal(){
   const stored=LS.get('profile'); S.profile=stored?{...DEF,ver:1,...stored}:{...DEF};
   S.foods=normFoods(LS.get('foods')); S.weights={list:[],del:[],...(LS.get('weights')||{})}; S.plan=normPlan(LS.get('plan')); S.whoop=normWhoop(LS.get('whoop'));
-  migrateProfile(); seedPlan(); loadGymLocal();
+  migrateProfile(); seedPlan(); loadGymLocal(); applyProteinRule();
 }
 const emptyDay=date=>({kind:'day',date,entries:[],del:[]});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2484,12 +2484,20 @@ const aimRate=()=>{const P=S.profile, g=P.goal||'lose', a=Math.abs(+P.pace)||0.2
 const ACT_LV={low:[1.2,'Mostly sitting','Desk job, little walking'],light:[1.375,'Lightly active','On your feet some, or 1 to 3 workouts a week'],
   active:[1.55,'Active','3 to 5 workouts a week or a job on your feet'],very:[1.725,'Very active','Hard training most days or a physical job']};
 /* Starting targets from your stats (Mifflin-St Jeor). The weekly check-in then corrects them from your real weight trend. */
+/* Protein (v78): 0.8 g per lb of body weight, following the latest weigh-in. Carbs take up whatever the calories leave. */
+const P_PER_LB=0.8, pFromKg=kg=>Math.round(kg*2.20462*P_PER_LB);
+function applyProteinRule(){
+  const P=S.profile; if(!P||P.pRule==='off') return false;
+  const last=[...S.weights.list].sort((a,b)=>a.date<b.date?-1:1).pop(), kg=(last&&+last.kg)||+P.weight; if(!(kg>=30)) return false;
+  const np=pFromKg(kg); if(np===+P.p) return false;
+  P.p=np; P.c=Math.max(50,Math.round(((+P.kcal||2200)-np*4-(+P.f||60)*9)/4)); save('profile',P); recordGoal(); return true;
+}
 function calcTargets(d){
   const nm=v=>parseFloat(String(v??'').replace(',','.')), w=nm(d.weight), h=nm(d.height), a=nm(d.age); if(!(w>=30&&h>=100&&a>=13)) return null;
   const bmr=10*w+6.25*h-5*a+(d.sex==='f'?-161:5), tdee=bmr*((ACT_LV[d.act]||ACT_LV.light)[0]), g=d.goal||'lose', pace=Math.abs(nm(d.pace))||0.25;
   const floor=Math.max(d.sex==='f'?1200:1500,Math.round(bmr/10)*10);
   let kcal=tdee+(g==='lose'?-pace*1100:g==='gain'?pace*1100:0); if(g==='lose') kcal=Math.max(floor,kcal); kcal=Math.round(kcal/10)*10;
-  const p=Math.min(260,Math.round(w*(g==='lose'?2:1.8))), f=Math.round(Math.max(w*0.7,kcal*0.27/9)), c=Math.max(50,Math.round((kcal-p*4-f*9)/4));
+  const p=Math.min(260,pFromKg(w)), f=Math.round(Math.max(w*0.7,kcal*0.27/9)), c=Math.max(50,Math.round((kcal-p*4-f*9)/4));
   return {kcal,p,c,f,fbg:Math.max(20,Math.min(45,Math.round(kcal/1000*14))),wml:Math.max(2000,Math.min(4500,Math.round(w*35/250)*250)),tdee:Math.round(tdee/10)*10,bmr:Math.round(bmr)};
 }
 const R=(eid,sets,lo,hi,rest,scheme)=>({eid,sets,lo,hi,rest,scheme:scheme||'dp'});
@@ -4448,7 +4456,8 @@ function weighRow(isToday){
 function saveDayWeight(){
   const v=+$('#wDay').value; if(!bOK(v)){toast(`Enter your weight in ${bU()}, ${bEg()}`); $('#wDay').focus(); return}
   const d=S.date, kg=bIn(v); S.weights.list=[...S.weights.list.filter(p=>p.date!==d),{date:d,kg}].sort((a,b)=>a.date<b.date?-1:1).slice(-400);
-  if(d===TODAY()){S.profile.weight=kg; save('profile',S.profile)} save('weights',S.weights); weighEdit=false; haptic('confirm'); renderToday();
+  if(d===TODAY()){S.profile.weight=kg; save('profile',S.profile)} save('weights',S.weights); weighEdit=false; haptic('confirm');
+  if(applyProteinRule()) toast(`Protein goal now ${S.profile.p} g (0.8 g per lb)`); renderToday();
 }
 /* Week so far (Mon to yesterday), the way MacroFactor and Lose It show a weekly budget: one bad day is fine if the week is on plan. */
 async function fillWeek(){
@@ -5668,6 +5677,7 @@ function renderSettings(){
   $('#v-settings').innerHTML=`<div class="titlebar"><h1 class="large">Settings</h1></div><div class="gap" style="height:14px"></div>
     <h2 class="sec">Daily Goals</h2>
     <ul class="list">${row('kcal','Calories','kcal')}${row('p','Protein','g')}${row('c','Carbs','g')}${row('f','Fat','g')}${row('fbg','Fiber','g')}${row('wml','Water','ml')}${row('stepGoal','Steps','steps')}</ul>
+    ${(()=>{const last=[...S.weights.list].sort((a,b)=>a.date<b.date?-1:1).pop(), kg=(last&&+last.kg)||+P.weight; return P.pRule==='off'?`<p class="foot">Protein is set by hand. <button class="txtbtn inl" data-act="pAuto">Use 0.8 g per lb of body weight</button></p>`:kg>=30?`<p class="foot">Protein follows your weight: 0.8 g per lb × ${r0(kg*2.20462)} lb = ${pFromKg(kg)} g. It updates when you weigh in, and carbs fill the rest of your calories. Typing a protein number turns this off.</p>`:''})()}
     ${(()=>{const t=calcTargets(P); return t&&(Math.abs(t.kcal-P.kcal)>=20||Math.abs(t.p-P.p)>=5)?`<p class="foot">From your stats: about ${fmt(t.tdee)} kcal maintenance, so ${fmt(t.kcal)} kcal and ${t.p} g protein for your goal. <button class="txtbtn inl" data-act="useSuggested">Use these</button></p>`:t?`<p class="foot">Matches your stats: about ${fmt(t.tdee)} kcal maintenance.</p>`:''})()}
     ${Math.abs(mk-P.kcal)>40?`<p class="foot">Your macros add up to ${fmt(mk)} kcal.</p>`:''}
     <div class="gap" style="height:14px"></div><h2 class="sec">Your Goal</h2>
@@ -5754,7 +5764,7 @@ function onSetting(e){const el=e.target.closest('[data-p]'); if(!el) return; con
   if(k==='notes'){S.profile.notes=el.value; save('profile',S.profile); return}
   if(k==='shareUrl'){S.profile.shareUrl=el.value.trim().slice(0,300); save('profile',S.profile); const sc=window.scrollY; renderSettings(); window.scrollTo(0,sc); return}
   if(el.type==='checkbox'){S.profile[k]=el.checked?1:0; save('profile',S.profile); if(k==='px') applyPx(); if(el.checked&&k==='hap') haptic(); return}
-  const v=+el.value; if(!(v>0)) return; S.profile[k]=r0(v); save('profile',S.profile); if(GKEYS.includes(k)){clearTimeout(goalT); goalT=setTimeout(recordGoal,800)}}
+  const v=+el.value; if(!(v>0)) return; S.profile[k]=r0(v); if(k==='p') S.profile.pRule='off'; save('profile',S.profile); if(GKEYS.includes(k)){clearTimeout(goalT); goalT=setTimeout(recordGoal,800)}}
 async function saveFile(name,data,type){
   try{const file=new File([data],name,{type}); if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name}); return true}}catch(e){if(e&&e.name==='AbortError') return true}
   try{const u=URL.createObjectURL(new Blob([data],{type})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return true}catch(e){return false}
@@ -6121,6 +6131,7 @@ document.addEventListener('click',async ev=>{
     case 'setupAgain': openSetup(true); break;
     case 'setupAt': openSetup(true,+v); break;
     case 'psex': S.profile.sex=v; save('profile',S.profile); haptic(); renderSettings(); break;
+    case 'pAuto': S.profile.pRule='on'; applyProteinRule(); haptic('confirm'); renderSettings(); toast(`Protein goal: ${S.profile.p} g`); break;
     case 'useSuggested': {const t=calcTargets(S.profile); if(!t) break; Object.assign(S.profile,{kcal:t.kcal,p:t.p,c:t.c,f:t.f}); save('profile',S.profile); recordGoal(); haptic('confirm'); renderSettings(); toast(`Goal set to ${fmt(t.kcal)} kcal`);} break;
     case 'actToggle': {const P=S.profile, cur=Array.isArray(P.acts)?P.acts:['football','liss']; P.acts=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v]; save('profile',P); haptic(); renderSettings();} break;
     case 'actAdd': {const inp=$('#s-actNew'), nm=(inp&&inp.value||'').trim().slice(0,24); if(!nm){inp&&inp.focus(); break} const P=S.profile, cur=Array.isArray(P.acts)?P.acts:['football','liss'];
