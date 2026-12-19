@@ -1892,16 +1892,6 @@ body[data-look="cards"] .tb-on{display:none}
 .k-ht small{font-size:12px;color:var(--label2)}.k-ht small.gd{color:#22c55e}.k-ht small.bd{color:#f59e0b}
 .k-ht .z-g{color:#22c55e}.k-ht .z-y{color:#f59e0b}.k-ht .z-r{color:#ef4444}
 .k-card .k-inj{margin:10px 2px 0;font-size:14px;line-height:1.35;color:var(--label2)}.k-card .k-inj b{font:700 14px var(--font);color:#f59e0b}
-/* Train in Glass (v79), Cards look only */
-body[data-look="cards"][data-view="train"]{background:#0b1016}
-body[data-look="cards"][data-view="train"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,13,20,.45),rgba(8,13,20,.30) 35%,rgba(8,13,20,.45)),var(--gym) center/cover no-repeat,#0b1016}
-body[data-look="cards"] #v-train{--label:#fff;--label2:rgba(255,255,255,.74);--label3:rgba(255,255,255,.5);--sep:rgba(255,255,255,.16);--fill:rgba(255,255,255,.12);--cell:rgba(20,23,26,.36);--blue:#22C3D6;--cyan:#22C3D6;--green:#3DBE5A;font-family:Manrope,var(--font)}
-body[data-look="cards"] #v-train .card,body[data-look="cards"] #v-train .list,body[data-look="cards"] #v-train .sc{background:rgba(20,23,26,.36);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.18);border-radius:28px}
-body[data-look="cards"] #v-train .card{padding:18px}
-body[data-look="cards"] #v-train .card .card,body[data-look="cards"] #v-train .card .list{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-body[data-look="cards"] #v-train .btn.big,body[data-look="cards"] #v-train .btn:not(.tint){background:#fff;color:#161616;border-radius:99px;font-weight:600}
-body[data-look="cards"] #v-train .chip2,body[data-look="cards"] #v-train .search{background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-body[data-look="cards"] #v-train h2.sec{color:#fff;font-weight:600}
 .gl-head{padding:6px 4px 14px;color:#fff}
 .gl-date{margin:0 0 6px;font-size:14px;font-weight:500;color:rgba(255,255,255,.74)}
 .gl-h{margin:0;font-size:30px;line-height:1.12;font-weight:300;letter-spacing:-.02em}.gl-h em{font-style:normal;color:#22C3D6;font-weight:500}
@@ -1910,10 +1900,10 @@ body[data-look="cards"] #v-train h2.sec{color:#fff;font-weight:600}
 @media (prefers-reduced-motion:no-preference){#v-train.gl-in>*{animation:glUp .55s cubic-bezier(.22,1,.36,1) both}
   #v-train.gl-in>*:nth-child(2){animation-delay:50ms}#v-train.gl-in>*:nth-child(3){animation-delay:100ms}#v-train.gl-in>*:nth-child(4){animation-delay:150ms}#v-train.gl-in>*:nth-child(5){animation-delay:200ms}#v-train.gl-in>*:nth-child(6){animation-delay:250ms}#v-train.gl-in>*:nth-child(7){animation-delay:300ms}#v-train.gl-in>*:nth-child(8){animation-delay:350ms}#v-train.gl-in>*:nth-child(n+9){animation-delay:400ms}}
 @keyframes glUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-/* Glass on Today, the food sheets and the workout screen (v80), Cards look only. Spec: wash over the gym photo,
+/* Glass on Today, the food sheets and the workout screen (v80), Cards look only. Spec: dark colour wash (no photo since v81),
    cards rgba(20,23,26,.36) + 20px blur + 1px rgba(255,255,255,.18) border + 28px corners, white text, Ocean #22C3D6 for the one number that matters. */
 body[data-look="cards"][data-view="today"]{background:#0b1016}
-body[data-look="cards"][data-view="today"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,13,20,.45),rgba(8,13,20,.30) 35%,rgba(8,13,20,.45)),var(--gym) center/cover no-repeat,#0b1016}
+body[data-look="cards"][data-view="today"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 85% 0%,rgba(34,195,214,.28),transparent 60%),radial-gradient(90% 50% at 0% 45%,rgba(56,120,246,.22),transparent 65%),radial-gradient(100% 55% at 90% 100%,rgba(20,184,166,.18),transparent 65%),#0b1016}
 body[data-look="cards"] #v-today{--label:#fff;--label2:rgba(255,255,255,.74);--label3:rgba(255,255,255,.5);--sep:rgba(255,255,255,.18);--fill:rgba(255,255,255,.12);--cell:rgba(20,23,26,.36);font-family:Manrope,var(--font)}
 body[data-look="cards"] #v-today :is(.k-card,.k-meal,.k-pace,.k-bk,.k-cal,.k-p,.k-f,.k-c,.k-wa,.k-st,.k-chk,.k-health){background:rgba(20,23,26,.36);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.18)}
 body[data-look="cards"] #v-today :is(.k-card,.k-cal,.k-p,.k-f,.k-c,.k-wa,.k-st,.k-chk,.k-health){border-radius:28px}
@@ -1943,14 +1933,6 @@ body[data-look="cards"] :is(#kalSheet,#kalProd,#kalAI,#kalRec) :is(.k-go,.k-scan
 body[data-look="cards"] :is(#kalSheet,#kalProd,#kalAI,#kalRec) .k-ml.on,body[data-look="cards"] :is(#kalSheet,#kalProd,#kalAI,#kalRec) .k-save.on{border-color:#22C3D6;background:rgba(34,195,214,.12)}
 body[data-look="cards"] :is(#kalSheet,#kalProd,#kalAI,#kalRec) :is(.k-ml.on b,.k-hint a){color:#22C3D6}
 body[data-look="cards"] :is(#kalSheet,#kalProd,#kalAI,#kalRec) .k-save.on i{background:#22C3D6;border-color:#22C3D6}
-/* workout screen */
-body[data-look="cards"] .wk{background:linear-gradient(180deg,rgba(8,13,20,.55),rgba(8,13,20,.40) 35%,rgba(8,13,20,.55)),var(--gym) center/cover no-repeat,#0b1016;font-family:Manrope,var(--font);--cell:rgba(20,23,26,.36);--fill:rgba(255,255,255,.12);--blue:#22C3D6;--sep:rgba(255,255,255,.16)}
-body[data-look="cards"] .wk-top{background:rgba(8,13,20,.45);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.12)}
-body[data-look="cards"] .wk-ex{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:18px 14px 10px}
-body[data-look="cards"] .wk-ex.ss{box-shadow:inset 4px 0 0 var(--ssc)}
-body[data-look="cards"] .wk-in{background:rgba(255,255,255,.1);font-weight:500}
-body[data-look="cards"] .restbar{background:rgba(20,23,26,.62);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.18);border-radius:28px}
-body[data-look="cards"] .wk .btn:not(.tint):not(.del){background:#fff;color:#161616;border-radius:99px}
 /* Kalee colours (v77): the Cards look uses Kalee's palette across every tab in dark mode */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-look="cards"]{--bg:#111827;--cell:#1d2534;--label:#f9fafb;--label2:#9ca3af;--label3:#6b7280;--sep:#2d3748;--fill:rgba(148,163,184,.14);--bar:rgba(17,24,39,.86);--blue:#38bdf8;--green:#22c55e;--cyan:#38bdf8;--ring:#f97316}}
 :root[data-theme="dark"] body[data-look="cards"]{--bg:#111827;--cell:#1d2534;--label:#f9fafb;--label2:#9ca3af;--label3:#6b7280;--sep:#2d3748;--fill:rgba(148,163,184,.14);--bar:rgba(17,24,39,.86);--blue:#38bdf8;--green:#22c55e;--cyan:#38bdf8;--ring:#f97316}
@@ -2895,7 +2877,7 @@ async function renderTrain(){
   const recent=ses.slice(-6).reverse();
   const lifts=Object.entries(S.lifts.ex).filter(([,L])=>L.best&&(L.hist||[]).length).sort((a,b)=>(b[1].hist.length)-(a[1].hist.length)).slice(0,6);
   $('#smallTitle').textContent='Train'; const qf=document.activeElement&&document.activeElement.id==='trQ';
-  const glass=S.profile.look==='cards';
+  const glass=false;
   $('#v-train').innerHTML=`${glass?trHead(weekGym,r,ses):`<div class="titlebar"><h1 class="large">Train</h1></div>
     <p class="subtitle">${gymTarget()?`${weekGym} of ${gymTarget()} gym sessions this week`:`${weekGym} gym session${weekGym===1?'':'s'} this week`}</p>`}
     <label class="search trsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" id="trQ" placeholder="Search exercises" autocomplete="off" enterkeyhint="search" aria-label="Search exercises" value="${esc(trQ)}"></label>
@@ -6178,7 +6160,7 @@ const VIEWS=['today','train','progress','settings'];
 function route(keepScroll){
   const v=currentView(), moved=lastView&&lastView!==v, dir=moved?Math.sign(VIEWS.indexOf(v)-VIEWS.indexOf(lastView)):0; lastView=v;
   if(v==='progress') progFresh=true; $$('.view[id^="v-"]').forEach(x=>x.hidden=x.id!=='v-'+v); document.body.dataset.view=v;
-  if((v==='train'||v==='today')&&moved){const t=$('#v-'+v); t.classList.add('gl-in'); clearTimeout(route.gl); route.gl=setTimeout(()=>t.classList.remove('gl-in'),1100)}
+  if(v==='today'&&moved){const t=$('#v-'+v); t.classList.add('gl-in'); clearTimeout(route.gl); route.gl=setTimeout(()=>t.classList.remove('gl-in'),1100)}
   const ind=$('.tb-ind'); if(ind) ind.style.transform=`translateX(${VIEWS.indexOf(v)*100}%)`; tbClip(VIEWS.indexOf(v),!tbClip.done); tbClip.done=1;
   $$('.tabbar [data-route]').forEach(a=>a.setAttribute('aria-current',a.dataset.route===v?'page':'false'));
   $('#addBtn').hidden=v!=='today'; $('#snapBtn').hidden=v!=='today'; if(v!=='today') selIds=null; renderSelBar();
@@ -6893,8 +6875,6 @@ function kHealth(isToday){
 }
 
 /* ---------- Train in the Glass style (v79): gym photo, frosted cards, a headline written from your week ---------- */
-const GYM_PHOTO='https://images.unsplash.com/photo-1728486145245-d4cb0c9c3470?auto=format&fit=crop&w=1600&q=80';
-try{document.documentElement.style.setProperty('--gym',`url("${GYM_PHOTO}")`)}catch(e){}  /* photo: Ambitious Studio* | Rick Barrett on Unsplash (Unsplash License) */
 function trHead(weekGym,r,ses){
   const goal=gymTarget(), wd=weekDates(), now=TODAY(), last=ses[ses.length-1];
   const ago=last?Math.round((new Date(now+'T12:00')-new Date(last.date+'T12:00'))/864e5):null;
