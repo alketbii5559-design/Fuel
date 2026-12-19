@@ -1875,6 +1875,41 @@ body[data-look="cards"] .tb-on{display:none}
 .k-sort button{flex:none;border:1.5px solid var(--sep);background:#1d2534;color:var(--label2);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700}
 .k-sort button[aria-pressed="true"]{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:#38bdf8}
 .k-flag{color:#ff9f0a;font-size:13px;margin:-6px 0 10px}.k-hint a{color:#38bdf8}
+/* daily checklist + health (v79) */
+.k-chk,.k-health{margin-top:8px;background:#1d2534}
+.k-chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.k-chn{font:700 14px var(--num);color:var(--label2);background:rgba(148,163,184,.14);border-radius:99px;padding:3px 10px}.k-chn.all{color:#fff;background:#22c55e}
+.k-chk ul{list-style:none;margin:0;padding:0;display:grid}
+.k-chk li+li{border-top:1px solid #2d3748}
+.k-chk button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:11px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.k-chk i{width:26px;height:26px;border-radius:99px;border:2px solid #475569;display:grid;place-items:center;font:700 14px var(--font);font-style:normal;color:#fff}
+.k-chk button[aria-pressed="true"] i{background:#22c55e;border-color:#22c55e}
+.k-chk b{font-size:16px;font-weight:600}.k-chk button[aria-pressed="true"] b{color:var(--label2)}
+.k-chk small{color:var(--label2);font:500 13px var(--num);text-align:right}
+.k-hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.k-ht{background:#111827;border-radius:14px;padding:12px;display:grid;gap:3px;min-width:0}
+.k-ht span{font-size:13px;color:var(--label2);font-weight:600}.k-ht b{font:700 24px var(--num);letter-spacing:-.02em}.k-ht b em{font-style:normal;font-size:13px;color:var(--label2);margin-left:3px;font-weight:600}
+.k-ht small{font-size:12px;color:var(--label2)}.k-ht small.gd{color:#22c55e}.k-ht small.bd{color:#f59e0b}
+.k-ht .z-g{color:#22c55e}.k-ht .z-y{color:#f59e0b}.k-ht .z-r{color:#ef4444}
+.k-card .k-inj{margin:10px 2px 0;font-size:14px;line-height:1.35;color:var(--label2)}.k-card .k-inj b{font:700 14px var(--font);color:#f59e0b}
+/* Train in Glass (v79), Cards look only */
+body[data-look="cards"][data-view="train"]{background:#0b1016}
+body[data-look="cards"][data-view="train"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,13,20,.45),rgba(8,13,20,.30) 35%,rgba(8,13,20,.45)),var(--gym) center/cover no-repeat,#0b1016}
+body[data-look="cards"] #v-train{--label:#fff;--label2:rgba(255,255,255,.74);--label3:rgba(255,255,255,.5);--sep:rgba(255,255,255,.16);--fill:rgba(255,255,255,.12);--cell:rgba(20,23,26,.36);--blue:#22C3D6;--cyan:#22C3D6;--green:#3DBE5A;font-family:Manrope,var(--font)}
+body[data-look="cards"] #v-train .card,body[data-look="cards"] #v-train .list,body[data-look="cards"] #v-train .sc{background:rgba(20,23,26,.36);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.18);border-radius:28px}
+body[data-look="cards"] #v-train .card{padding:18px}
+body[data-look="cards"] #v-train .card .card,body[data-look="cards"] #v-train .card .list{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+body[data-look="cards"] #v-train .btn.big,body[data-look="cards"] #v-train .btn:not(.tint){background:#fff;color:#161616;border-radius:99px;font-weight:600}
+body[data-look="cards"] #v-train .chip2,body[data-look="cards"] #v-train .search{background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+body[data-look="cards"] #v-train h2.sec{color:#fff;font-weight:600}
+.gl-head{padding:6px 4px 14px;color:#fff}
+.gl-date{margin:0 0 6px;font-size:14px;font-weight:500;color:rgba(255,255,255,.74)}
+.gl-h{margin:0;font-size:30px;line-height:1.12;font-weight:300;letter-spacing:-.02em}.gl-h em{font-style:normal;color:#22C3D6;font-weight:500}
+.gl-facts{margin:10px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.82)}.gl-facts span{margin:0 8px;color:rgba(255,255,255,.4)}
+.gl-credit{margin:18px 4px 0;font-size:12px;color:rgba(255,255,255,.5)}.gl-credit a{color:inherit}
+@media (prefers-reduced-motion:no-preference){#v-train.gl-in>*{animation:glUp .55s cubic-bezier(.22,1,.36,1) both}
+  #v-train.gl-in>*:nth-child(2){animation-delay:50ms}#v-train.gl-in>*:nth-child(3){animation-delay:100ms}#v-train.gl-in>*:nth-child(4){animation-delay:150ms}#v-train.gl-in>*:nth-child(5){animation-delay:200ms}#v-train.gl-in>*:nth-child(6){animation-delay:250ms}#v-train.gl-in>*:nth-child(7){animation-delay:300ms}#v-train.gl-in>*:nth-child(8){animation-delay:350ms}#v-train.gl-in>*:nth-child(n+9){animation-delay:400ms}}
+@keyframes glUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* Kalee colours (v77): the Cards look uses Kalee's palette across every tab in dark mode */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-look="cards"]{--bg:#111827;--cell:#1d2534;--label:#f9fafb;--label2:#9ca3af;--label3:#6b7280;--sep:#2d3748;--fill:rgba(148,163,184,.14);--bar:rgba(17,24,39,.86);--blue:#38bdf8;--green:#22c55e;--cyan:#38bdf8;--ring:#f97316}}
 :root[data-theme="dark"] body[data-look="cards"]{--bg:#111827;--cell:#1d2534;--label:#f9fafb;--label2:#9ca3af;--label3:#6b7280;--sep:#2d3748;--fill:rgba(148,163,184,.14);--bar:rgba(17,24,39,.86);--blue:#38bdf8;--green:#22c55e;--cyan:#38bdf8;--ring:#f97316}
@@ -1973,6 +2008,7 @@ body[data-look="cards"] .tb-on{display:none}
    Not on cards with tooltips or segmented controls (paint containment would clip tips, and hidden segs measure 0). */
 #v-progress>section.card:not(.tipbox):not(:has(.seg,.tip)):nth-of-type(n+3),#v-settings>.list:not(:has(.seg,select,.tip)):nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 280px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap">
 </head>
 <body>
 <div class="navbar" aria-hidden="true"><span class="small" id="smallTitle">Today</span></div>
@@ -2818,8 +2854,9 @@ async function renderTrain(){
   const recent=ses.slice(-6).reverse();
   const lifts=Object.entries(S.lifts.ex).filter(([,L])=>L.best&&(L.hist||[]).length).sort((a,b)=>(b[1].hist.length)-(a[1].hist.length)).slice(0,6);
   $('#smallTitle').textContent='Train'; const qf=document.activeElement&&document.activeElement.id==='trQ';
-  $('#v-train').innerHTML=`<div class="titlebar"><h1 class="large">Train</h1></div>
-    <p class="subtitle">${gymTarget()?`${weekGym} of ${gymTarget()} gym sessions this week`:`${weekGym} gym session${weekGym===1?'':'s'} this week`}</p>
+  const glass=S.profile.look==='cards';
+  $('#v-train').innerHTML=`${glass?trHead(weekGym,r,ses):`<div class="titlebar"><h1 class="large">Train</h1></div>
+    <p class="subtitle">${gymTarget()?`${weekGym} of ${gymTarget()} gym sessions this week`:`${weekGym} gym session${weekGym===1?'':'s'} this week`}</p>`}
     <label class="search trsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" id="trQ" placeholder="Search exercises" autocomplete="off" enterkeyhint="search" aria-label="Search exercises" value="${esc(trQ)}"></label>
     <div id="trRes"></div><div id="trMain">
     <div class="weekstrip">${wd.map(d=>`<div class="wd${d===TODAY()?' today':''}"><span>${DF(parseYmd(d),{weekday:'narrow'})}</span><i class="${gymDays.has(d)?'gym':actDays.has(d)?'act':''}"></i></div>`).join('')}</div>
@@ -5724,6 +5761,9 @@ function renderSettings(){
     ${STANDALONE?`<div class="gap"></div><h2 class="sec">Food Databases</h2>
     <ul class="list"><li><label class="row single" for="s-fdckey"><span class="t">USDA key</span><input type="password" id="s-fdckey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="optional" value="${esc(fdcKey()==='DEMO_KEY'?'':fdcKey())}" style="width:170px;text-align:right;border:0;background:none;color:var(--label2);font:inherit;outline:none"></label></li></ul>
     <p class="foot">Search also checks USDA FoodData Central (dishes and US brands) and Open Food Facts (package labels, UAE products first). Items whose calories don’t add up from their protein, carbs and fat are left out. USDA’s shared free access allows about 30 searches an hour; a free key from api.data.gov/signup raises that to 1,000.</p>`:''}
+    <div class="gap"></div><h2 class="sec">Injuries</h2>
+    <textarea id="s-injury" data-p="injury" rows="2" placeholder="e.g. left shoulder, no overhead pressing" aria-label="Injuries you’re working around">${esc(P.injury||'')}</textarea>
+    <p class="foot">Shown on Today’s Health card so you remember what to work around.</p>
     <div class="gap"></div><h2 class="sec">Food Notes for AI</h2>
     <textarea id="s-notes" data-p="notes" aria-label="Food notes for AI">${esc(P.notes)}</textarea>
     <p class="foot">Used when the AI estimates your food.</p>
@@ -5762,6 +5802,7 @@ function onSetting(e){const el=e.target.closest('[data-p]'); if(!el) return; con
   if(k==='goalW'){const v=+el.value; S.profile.goalW=el.value===''?0:bOK(v)?bIn(v):S.profile.goalW; save('profile',S.profile); return}
   if(k==='aiCap'){const v=+el.value; S.profile.aiCap=v>0?Math.round(v):0; save('profile',S.profile); return}
   if(k==='notes'){S.profile.notes=el.value; save('profile',S.profile); return}
+  if(k==='injury'){S.profile.injury=el.value.slice(0,200); save('profile',S.profile); return}
   if(k==='shareUrl'){S.profile.shareUrl=el.value.trim().slice(0,300); save('profile',S.profile); const sc=window.scrollY; renderSettings(); window.scrollTo(0,sc); return}
   if(el.type==='checkbox'){S.profile[k]=el.checked?1:0; save('profile',S.profile); if(k==='px') applyPx(); if(el.checked&&k==='hap') haptic(); return}
   const v=+el.value; if(!(v>0)) return; S.profile[k]=r0(v); if(k==='p') S.profile.pRule='off'; save('profile',S.profile); if(GKEYS.includes(k)){clearTimeout(goalT); goalT=setTimeout(recordGoal,800)}}
@@ -6095,7 +6136,8 @@ let progFresh=true, lastView=null;
 const VIEWS=['today','train','progress','settings'];
 function route(keepScroll){
   const v=currentView(), moved=lastView&&lastView!==v, dir=moved?Math.sign(VIEWS.indexOf(v)-VIEWS.indexOf(lastView)):0; lastView=v;
-  if(v==='progress') progFresh=true; $$('.view[id^="v-"]').forEach(x=>x.hidden=x.id!=='v-'+v);
+  if(v==='progress') progFresh=true; $$('.view[id^="v-"]').forEach(x=>x.hidden=x.id!=='v-'+v); document.body.dataset.view=v;
+  if(v==='train'&&moved){const t=$('#v-train'); t.classList.add('gl-in'); clearTimeout(route.gl); route.gl=setTimeout(()=>t.classList.remove('gl-in'),1100)}
   const ind=$('.tb-ind'); if(ind) ind.style.transform=`translateX(${VIEWS.indexOf(v)*100}%)`; tbClip(VIEWS.indexOf(v),!tbClip.done); tbClip.done=1;
   $$('.tabbar [data-route]').forEach(a=>a.setAttribute('aria-current',a.dataset.route===v?'page':'false'));
   $('#addBtn').hidden=v!=='today'; $('#snapBtn').hidden=v!=='today'; if(v!=='today') selIds=null; renderSelBar();
@@ -6147,6 +6189,7 @@ document.addEventListener('click',async ev=>{
     case 'saveMeal': saveMeal(); break;
     case 'manualAdd': manualAdd(); break;
     case 'water': addWater(+v); break;
+    case 'chk': chkToggle(v); break;
     case 'stepsOpen': stepsEdit=true; renderToday().then(()=>{const i=$('#stepsIn'); i&&(i.focus(),i.select())}); break;
     case 'stepsSave': saveSteps(); break;
     case 'stepsCancel': stepsEdit=false; renderToday(); break;
@@ -6405,6 +6448,8 @@ function kalToday(day,t,P,isToday,st){
   ${kProtein(t,P,isToday)}
   <div class="k-seg" role="group" aria-label="Show"><button data-kl="mode" data-v="c" aria-pressed="${!rem}">Consumed</button><button data-kl="mode" data-v="r" aria-pressed="${rem}">Remaining</button></div>
   ${kDaily(day,isToday)}
+  ${kCheck(day,isToday)}
+  ${kHealth(isToday)}
   ${kUsual(isToday)}${kBackup(isToday)}
   <h2 class="k-h">Meals (${es.length})${estK>20?`<small class="k-estn">${fmt(estK)} kcal estimated</small>`:''}</h2>${meals}
   ${weighRow(isToday)}${S.profile.tGame===1?gameCard(isToday):''}
@@ -6766,6 +6811,60 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pp]'
   else if(k==='del'){const p=(await ppAll()).find(q=>q.id===v); if(!p) return; await ppTx(st=>st.delete(v)); ppSel=ppSel.filter(x=>x!==v); ppClose(); ppFill(); haptic();
     toastUndo('Photo deleted',async()=>{await ppTx(st=>st.put(p)); ppFill()})}
 });
+
+/* ---------- Daily checklist (v79): ticks itself from what Fuel already knows; tap to tick or untick by hand ---------- */
+const CHK=[['train','Trained','gym day or rest day'],['protein','Protein'],['cal','Calories on goal'],['steps','Steps'],['water','Water'],['weigh','Weighed in'],['sleep','Slept 7.5 h']];
+function chkAuto(day){
+  const P=S.profile, t=totals(day), d=day.date, wx=whoopDay(d);
+  return {train:sessions().some(w=>w.date===d), protein:t.p>=P.p, cal:t.kcal>=P.kcal*0.85&&t.kcal<=P.kcal*1.05,
+    steps:daySteps(day)>=stepGoal(), water:((day.water&&+day.water.ml)||0)>=Math.max(250,+P.wml||3000),
+    weigh:S.weights.list.some(w=>w.date===d), sleep:!!(wx&&+wx.sl>=450)};
+}
+function chkSub(k,day){const P=S.profile, t=totals(day), wx=whoopDay(day.date);
+  return k==='protein'?`${r0(t.p)} / ${P.p} g`:k==='cal'?`${fmt(t.kcal)} / ${fmt(P.kcal)}`:k==='steps'?`${fmt(daySteps(day))} / ${fmt(stepGoal())}`:k==='water'?`${(((day.water&&+day.water.ml)||0)/1000).toFixed(1)} / ${((+P.wml||3000)/1000).toFixed(1)} L`:k==='sleep'?(wx&&wx.sl!=null?`${hm(wx.sl)} from WHOOP`:'no WHOOP sleep yet'):k==='weigh'?(()=>{const w=S.weights.list.find(x=>x.date===day.date); return w?bTxt(w.kg):'tap Weigh-in below'})():k==='train'?(sessions().some(w=>w.date===day.date)?'session logged':(day.chk&&day.chk.train===1?'rest day':'tap if it’s a rest day')):''}
+function kCheck(day,isToday){
+  const a=chkAuto(day), c=day.chk||{}, on=k=>c[k]===1||(c[k]!==0&&a[k]), n=CHK.filter(([k])=>on(k)).length;
+  if(!isToday&&!day.entries.length&&!n) return '';
+  return `<section class="k-card k-chk"><div class="k-chh"><h3>Daily checklist</h3><span class="k-chn${n===CHK.length?' all':''}">${n}/${CHK.length}</span></div>
+    <ul>${CHK.map(([k,l])=>`<li><button data-act="chk" data-v="${k}" aria-pressed="${on(k)}"><i aria-hidden="true">${on(k)?'✓':''}</i><b>${l}</b><small>${esc(chkSub(k,day))}</small></button></li>`).join('')}</ul></section>`;
+}
+async function chkToggle(k){const day=await getDay(S.date), a=chkAuto(day), c={...(day.chk||{})}, cur=c[k]===1||(c[k]!==0&&a[k]);
+  if(cur){ if(a[k]) c[k]=0; else delete c[k] } else { if(a[k]) delete c[k]; else c[k]=1 }
+  day.chk=c; saveDay(day); haptic(cur?'':'confirm'); renderToday()}
+
+/* ---------- Health (v79): WHOOP sleep, recovery, HRV and resting HR against your own 30-day average, plus weight trend, waist and injuries ---------- */
+function kHealth(isToday){
+  const P=S.profile, d=S.date, x=whoopDay(d), past=[...Array(30)].map((_,i)=>whoopDay(addDays(d,-i-1))).filter(Boolean);
+  const avg=k=>{const v=past.map(p=>+p[k]).filter(n=>n>0); return v.length>=5?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const W=[...S.weights.list].sort((a,b)=>a.date<b.date?-1:1).filter(w=>w.date<=d), wk=(from,to)=>{const v=W.filter(w=>w.date>addDays(d,from)&&w.date<=addDays(d,to)).map(w=>+w.kg); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const w7=wk(-7,0), wp=wk(-14,-7), WA=(S.weights.waist||[]).filter(w=>w.date<=d), wa=WA[WA.length-1], wa0=wa&&[...WA].reverse().find(w=>w.date<=addDays(wa.date,-21));
+  const tiles=[];
+  const vs=(v,b,lowGood,u)=>{if(b==null) return `<small>no baseline yet</small>`; const diff=v-b, good=lowGood?diff<=0:diff>=0, big=Math.abs(diff)/b>0.05; return `<small class="${big?(good?'gd':'bd'):''}">${diff>0?'+':'−'}${r0(Math.abs(diff))}${u} vs your ${r0(b)}${u} avg</small>`};
+  if(x&&x.r!=null){const z=recZone(x.r); tiles.push(`<div class="k-ht"><span>Recovery</span><b class="z-${z}">${r0(x.r)}%</b><small>${ZONE[z][0]}</small></div>`)}
+  if(x&&x.sl!=null) tiles.push(`<div class="k-ht"><span>Sleep</span><b>${hm(x.sl)}</b><small${x.sl<450?' class="bd"':''}>${x.sn?`need ${hm(x.sn)}`:x.sp!=null?`${r0(x.sp)}% performance`:'asleep'}</small></div>`);
+  if(x&&x.hrv!=null) tiles.push(`<div class="k-ht"><span>HRV</span><b>${r0(x.hrv)}<em>ms</em></b>${vs(+x.hrv,avg('hrv'),false,'')}</div>`);
+  if(x&&x.rhr!=null) tiles.push(`<div class="k-ht"><span>Resting HR</span><b>${r0(x.rhr)}<em>bpm</em></b>${vs(+x.rhr,avg('rhr'),true,'')}</div>`);
+  if(w7!=null) tiles.push(`<div class="k-ht"><span>Weight, 7-day avg</span><b>${bNum(w7).toFixed(1)}<em>${bU()}</em></b>${wp!=null?`<small class="${w7<=wp?'gd':'bd'}">${w7>wp?'+':'−'}${bNum(Math.abs(w7-wp)).toFixed(1)} ${bU()} vs last week</small>`:'<small>needs 2 weeks of weigh-ins</small>'}</div>`);
+  if(wa) tiles.push(`<div class="k-ht"><span>Waist</span><b>${hU()==='in'?(wa.cm/2.54).toFixed(1):(+wa.cm).toFixed(1)}<em>${hU()}</em></b>${wa0?`<small class="${wa.cm<=wa0.cm?'gd':'bd'}">${wa.cm>wa0.cm?'+':'−'}${(Math.abs(wa.cm-wa0.cm)/(hU()==='in'?2.54:1)).toFixed(1)} ${hU()} in ${Math.round((new Date(wa.date)-new Date(wa0.date))/864e5)} days</small>`:`<small>${shortDate(wa.date)}</small>`}</div>`);
+  const inj=String(P.injury||'').trim();
+  if(!tiles.length&&!inj) return '';
+  return `<section class="k-card k-health"><h3>Health</h3><div class="k-hg">${tiles.join('')}</div>${inj?`<p class="k-inj"><b>Working around:</b> ${esc(inj)}</p>`:''}</section>`;
+}
+
+/* ---------- Train in the Glass style (v79): gym photo, frosted cards, a headline written from your week ---------- */
+const GYM_PHOTO='https://images.unsplash.com/photo-1728486145245-d4cb0c9c3470?auto=format&fit=crop&w=1600&q=80';
+try{document.documentElement.style.setProperty('--gym',`url("${GYM_PHOTO}")`)}catch(e){}  /* photo: Ambitious Studio* | Rick Barrett on Unsplash (Unsplash License) */
+function trHead(weekGym,r,ses){
+  const goal=gymTarget(), wd=weekDates(), now=TODAY(), last=ses[ses.length-1];
+  const ago=last?Math.round((new Date(now+'T12:00')-new Date(last.date+'T12:00'))/864e5):null;
+  const wkS=ses.filter(w=>wd.includes(w.date)); let vol=0, prs=0; const mon=now.slice(0,7);
+  wkS.forEach(w=>w.ex.forEach(x=>x.sets.forEach(s=>{if(s.done&&s.t!=='w') vol+=(+s.kg||0)*(+s.reps||0)})));
+  ses.filter(w=>w.date.slice(0,7)===mon).forEach(w=>w.ex.forEach(x=>x.sets.forEach(s=>{if(s.done&&s.pr) prs++})));
+  const done=goal&&weekGym>=goal, nm=r?esc(r.name):'A workout';
+  const h=done?`Week done. <em>${weekGym} of ${goal} sessions.</em>`:ago===0?`Trained today. <em>${weekGym} of ${goal||weekGym} this week.</em>`:`${nm} is next. <em>${weekGym} of ${goal||'–'} sessions this week.</em>`;
+  const facts=[last?(ago===0?'Last session today':ago===1?'Last session yesterday':`Last session ${ago} days ago`):'No sessions yet',`${fmt(vol)} kg lifted this week`,`${prs} PR${prs===1?'':'s'} this month`];
+  return `<header class="gl-head"><p class="gl-date">${new Date(now+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><h1 class="gl-h">${h}</h1><p class="gl-facts">${facts.join('<span>/</span>')}</p></header>`;
+}
 
 /* ---------- Menu scan (v73): photo of a menu → the dishes that fit what's left today ----------
    The AI only reads dish names off the menu and splits each into foods and grams. Numbers come from the chain's own
